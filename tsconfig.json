@@ -19,7 +19,10 @@
       }
     ],
     "paths": {
-      "@/*": ["./*"]
+      "@/*": ["./*"],
+      "@generated/*": [
+        "./prisma/generated/*"
+      ],
     }
   },
   "include": [

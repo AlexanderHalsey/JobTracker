@@ -1,0 +1,24 @@
+enum ApplicationStatus {
+  pending
+  interviewing
+  denied
+  offer
+  withdrawn
+}
+
+model Application {
+  id              String            @id @default(uuid())
+  companyId       String
+  company         Company           @relation(fields: [companyId], references: [id])
+  role            String
+  status          ApplicationStatus @default(pending)
+  appliedAt       DateTime
+  jobBoard        String?
+  listingUrl      String?
+  coverLetterPath String?
+  notes           String?
+  createdAt       DateTime          @default(now())
+  updatedAt       DateTime          @updatedAt
+
+  @@unique([companyId, role, appliedAt], name: "identity")
+}
