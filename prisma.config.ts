@@ -1,8 +1,6 @@
-import { config } from "dotenv"
+import "dotenv/config"
 import path from "node:path"
 import { defineConfig } from "prisma/config"
-
-config({ path: ".env.example" })
 
 export default defineConfig({
   schema: path.join("prisma", "models"),
