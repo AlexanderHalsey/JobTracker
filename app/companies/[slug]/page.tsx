@@ -1,4 +1,4 @@
-import prisma from "@/lib/prisma"
+import { getCompanyBySlug } from "@/lib/data"
 
 import { notFound } from "next/navigation"
 import Link from "next/link"
@@ -14,15 +14,7 @@ export default async function Page({
 }) {
   const { slug } = await params
 
-  const company = await prisma.company.findUnique({
-    where: { slug },
-    include: {
-      applications: {
-        select: { id: true, role: true, appliedAt: true },
-        orderBy: { appliedAt: "desc" },
-      },
-    },
-  })
+  const company = await getCompanyBySlug(slug)
 
   if (!company) notFound()
 

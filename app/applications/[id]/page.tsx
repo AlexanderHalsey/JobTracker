@@ -1,4 +1,4 @@
-import prisma from "@/lib/prisma"
+import { getApplicationById } from "@/lib/data"
 
 import { notFound } from "next/navigation"
 
@@ -11,12 +11,7 @@ export default async function Page({
 }) {
   const { id } = await params
 
-  const application = await prisma.application.findUnique({
-    where: { id },
-    include: {
-      company: { select: { name: true, slug: true } },
-    },
-  })
+  const application = await getApplicationById(id)
 
   if (!application) notFound()
 
