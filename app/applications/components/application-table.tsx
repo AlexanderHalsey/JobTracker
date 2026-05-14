@@ -1,5 +1,7 @@
 "use client"
 
+import Link from "next/link"
+
 import { isSearchMatch } from "@/lib/text-helpers"
 
 import { Button, DataTable } from "@/components/ui"
@@ -26,6 +28,13 @@ const APPLICATION_TABLE_COLUMNS = [
         row.original.status,
       )
     },
+    cell: ({ row }) => (
+      <Button variant="link" asChild>
+        <Link href={`/companies/${row.original.company.slug}`}>
+          {row.original.company.name}
+        </Link>
+      </Button>
+    ),
   },
   {
     header: "Role",

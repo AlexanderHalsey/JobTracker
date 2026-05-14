@@ -4,7 +4,7 @@ import ApplicationTable from "./components/application-table"
 export default async function Page() {
   const applications = await prisma.application.findMany({
     include: {
-      company: { select: { name: true } },
+      company: { select: { slug: true, name: true } },
     },
     orderBy: { updatedAt: "desc" },
   })
