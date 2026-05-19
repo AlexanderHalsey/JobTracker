@@ -1,12 +1,16 @@
-import { Prettify } from "@/types"
-import { Prisma } from "@generated/prisma/client"
+import type { Prisma } from "@generated/prisma/client"
+
+import type { RecursivelyReplaceNullWithUndefined } from "@/lib/prisma-utils"
+import type { Prettify } from "@/types"
 
 export type ApplicationListItem = Prettify<
-  Prisma.ApplicationGetPayload<{
-    include: {
-      company: { select: { slug: true; name: true } }
-    }
-  }>
+  RecursivelyReplaceNullWithUndefined<
+    Prisma.ApplicationGetPayload<{
+      include: {
+        company: { select: { slug: true; name: true } }
+      }
+    }>
+  >
 >
 
 export type Application = ApplicationListItem
