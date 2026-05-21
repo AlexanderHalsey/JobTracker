@@ -1,4 +1,4 @@
-import z from "zod"
+import { z } from "zod"
 
 z.config({
   customError: (iss) => {

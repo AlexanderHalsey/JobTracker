@@ -1,4 +1,4 @@
-import z from "zod"
+import { z } from "zod"
 
 import { companyComboboxItemSchema, companyFormSchema } from "./schemas"
 import type { FormDraft } from "@/types"

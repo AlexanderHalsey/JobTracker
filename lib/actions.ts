@@ -3,116 +3,100 @@
 import { updateTag } from "next/cache"
 import prisma from "./prisma"
 
-import slugify from "slugify"
+import { ActionError, withResult } from "./actions-result"
+import { nameToSlug } from "./text-helpers"
 
-import { applicationFormSchema } from "@/app/applications/schemas"
-import type { ApplicationFormData } from "@/app/applications/types"
+import {
+  applicationFormSchema,
+  type ApplicationFormData,
+} from "@/app/applications"
 
-import { companyFormSchema } from "@/app/companies/schemas"
-import type { CompanyFormData } from "@/app/companies/types"
+import { companyFormSchema, type CompanyFormData } from "@/app/companies"
 
 import type { ApplicationStatus } from "@/models"
+import type { Prisma } from "@/prisma/generated/prisma/client"
 
-export async function updateApplicationStatus(
-  id: string,
-  status: ApplicationStatus,
-) {
-  await prisma.application.update({
-    where: { id },
-    data: { status },
-  })
+export const updateApplicationStatus = withResult(
+  async (id: string, status: ApplicationStatus) => {
+    await prisma.application.update({
+      where: { id },
+      data: { status },
+    })
 
-  updateTag(`application:${id}`)
-  updateTag("applications")
-}
+    updateTag(`application:${id}`)
+    updateTag("applications")
+  },
+)
 
-export async function createApplication(formData: ApplicationFormData) {
-  const response = await resolveApplication(formData)
+export const createApplication = withResult(
+  async (formData: ApplicationFormData) => {
+    const response = await resolveApplication(formData)
 
-  if (!response.ok)
-    return { errorCode: response.errorCode, message: response.message }
+    await prisma.application.create({
+      data: response.data,
+    })
 
-  await prisma.application.create({
-    data: response.data,
-  })
+    updateTag("applications")
+    updateTag("companies")
+    updateTag(`company:${response.companySlug}`)
+  },
+)
 
-  updateTag("applications")
-  updateTag("companies")
-  updateTag(`company:${response.companySlug}`)
-}
+export const updateApplication = withResult(
+  async (id: string, formData: ApplicationFormData) => {
+    const {
+      company: { slug: oldCompanySlug },
+    } = await prisma.application.findUniqueOrThrow({
+      where: { id },
+      select: { company: { select: { slug: true } } },
+    })
+    const response = await resolveApplication(formData)
 
-export async function updateApplication(
-  id: string,
-  formData: ApplicationFormData,
-) {
-  const {
-    company: { slug: oldCompanySlug },
-  } = await prisma.application.findUniqueOrThrow({
-    where: { id },
-    select: { company: { select: { slug: true } } },
-  })
-  const response = await resolveApplication(formData)
+    await prisma.application.update({
+      where: { id },
+      data: response.data,
+    })
 
-  if (!response.ok)
-    return { errorCode: response.errorCode, message: response.message }
+    updateTag("applications")
+    updateTag(`application:${id}`)
+    updateTag("companies")
+    updateTag(`company:${oldCompanySlug}`)
+    updateTag(`company:${response.companySlug}`)
+  },
+)
 
-  await prisma.application.update({
-    where: { id },
-    data: response.data,
-  })
-
-  updateTag("applications")
-  updateTag(`application:${id}`)
-  updateTag("companies")
-  updateTag(`company:${oldCompanySlug}`)
-  updateTag(`company:${response.companySlug}`)
-}
-
-async function resolveApplication(data: ApplicationFormData): Promise<
-  | {
-      ok: true
-      data: Parameters<typeof prisma.application.create>[0]["data"]
-      companySlug: string
-    }
-  | { ok: false; errorCode: "COMPANY_EXISTS"; message: string }
-> {
+async function resolveApplication(data: ApplicationFormData): Promise<{
+  data: Parameters<typeof prisma.application.create>[0]["data"]
+  companySlug: string
+}> {
   const validatedData = applicationFormSchema.parse(data)
 
   let companySlug: string
   if (validatedData.company.type === "new") {
-    companySlug = slugify(validatedData.company.name, { lower: true })
-
+    companySlug = nameToSlug(validatedData.company.name)
     if (await prisma.company.findUnique({ where: { slug: companySlug } })) {
-      return {
-        ok: false,
-        errorCode: "COMPANY_EXISTS",
-        message: "Company with this name already exists",
-      }
+      throw new ActionError(
+        "COMPANY_EXISTS",
+        "Company with this name already exists, please choose a different name or select it from the list",
+      )
     }
   } else {
     companySlug = validatedData.company.slug
   }
 
   return {
-    ok: true,
     data: {
       role: validatedData.role,
       company:
         validatedData.company.type === "existing"
           ? { connect: { slug: companySlug } }
           : {
-              create: {
-                name: validatedData.company.name,
-                stack: validatedData.company.stack,
-                category: validatedData.company.category,
-                website: validatedData.company.website,
-                location: validatedData.company.location,
-                size: validatedData.company.size,
-                description: validatedData.company.description,
-                valuesNotes: validatedData.company.valuesNotes,
-                slug: companySlug,
-              },
+              create: convertCompanyFormDataToPrisma(
+                companySlug,
+                validatedData.company,
+              ),
             },
+      status: validatedData.status,
       appliedAt: validatedData.appliedAt,
       jobBoard: validatedData.jobBoard,
       listingUrl: validatedData.listingUrl,
@@ -122,7 +106,24 @@ async function resolveApplication(data: ApplicationFormData): Promise<
   }
 }
 
-export async function deleteApplication(id: string) {
+function convertCompanyFormDataToPrisma(
+  slug: string,
+  data: CompanyFormData,
+): Prisma.CompanyCreateInput {
+  return {
+    name: data.name,
+    stack: data.stack,
+    category: data.category,
+    website: data.website,
+    location: data.location,
+    size: data.size,
+    description: data.description,
+    valuesNotes: data.valuesNotes,
+    slug,
+  }
+}
+
+export const deleteApplication = withResult(async (id: string) => {
   const {
     company: { slug: companySlug },
   } = await prisma.application.findUniqueOrThrow({
@@ -137,48 +138,37 @@ export async function deleteApplication(id: string) {
   updateTag(`application:${id}`)
   updateTag("companies")
   updateTag(`company:${companySlug}`)
-}
+})
 
-export async function updateCompany(
-  oldSlug: string,
-  formData: CompanyFormData,
-) {
-  const validatedData = companyFormSchema.parse(formData)
-  const newSlug = slugify(validatedData.name, { lower: true })
+export const updateCompany = withResult(
+  async (oldSlug: string, formData: CompanyFormData) => {
+    const validatedData = companyFormSchema.parse(formData)
+    const newSlug = nameToSlug(validatedData.name)
 
-  if (
-    oldSlug !== newSlug &&
-    (await prisma.company.findUnique({ where: { slug: newSlug } }))
-  ) {
-    return {
-      errorCode: "COMPANY_EXISTS",
-      message: "Company with this name already exists",
+    if (
+      oldSlug !== newSlug &&
+      (await prisma.company.findUnique({ where: { slug: newSlug } }))
+    ) {
+      throw new ActionError(
+        "COMPANY_EXISTS",
+        "Company with this name already exists, please choose a different name or select it from the list",
+      )
     }
-  }
 
-  await prisma.company.update({
-    where: { slug: oldSlug },
-    data: {
-      name: validatedData.name,
-      stack: validatedData.stack,
-      category: validatedData.category,
-      website: validatedData.website,
-      location: validatedData.location,
-      size: validatedData.size,
-      description: validatedData.description,
-      valuesNotes: validatedData.valuesNotes,
-      slug: newSlug,
-    },
-  })
+    await prisma.company.update({
+      where: { slug: oldSlug },
+      data: convertCompanyFormDataToPrisma(newSlug, validatedData),
+    })
 
-  updateTag(`company:${newSlug}`)
-  updateTag("companies")
-}
+    updateTag(`company:${newSlug}`)
+    updateTag("companies")
+  },
+)
 
-export async function deleteCompany(slug: string) {
+export const deleteCompany = withResult(async (slug: string) => {
   await prisma.company.delete({
     where: { slug },
   })
 
   updateTag("companies")
-}
+})

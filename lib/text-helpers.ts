@@ -17,3 +17,7 @@ export function isSearchMatch(
     haystackToken.includes(needleToken),
   )
 }
+
+export function nameToSlug(name: string): string {
+  return slugify(name, { lower: true })
+}

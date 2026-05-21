@@ -1,5 +1,5 @@
 import { z } from "zod"
-import { companyComboboxItemSchema } from "../companies/schemas"
+import { companyComboboxItemSchema } from "../companies"
 import { APPLICATION_STATUSES } from "@/models"
 import { endOfDay } from "date-fns"
 
