@@ -1,8 +1,11 @@
 import { getApplicationById } from "@/lib/data"
 
+import Link from "next/link"
 import { notFound } from "next/navigation"
 
-import ApplicationInfo from "./components/application-info"
+import LayoutPage from "@/components/layout-page"
+import ApplicationInfo from "../components/application-info"
+import { Button } from "@/components/ui"
 
 export default async function Page({
   params,
@@ -16,11 +19,17 @@ export default async function Page({
   if (!application) notFound()
 
   return (
-    <div className="container mx-auto py-10">
-      <h1 className="text-2xl font-bold mb-6">
-        Application: {application.role} - {application.company.name}
-      </h1>
+    <LayoutPage
+      title={`Application: ${application.role} - ${application.company.name}`}
+      actions={
+        <Button variant="outline" asChild>
+          <Link href={`/applications/${application.id}/edit`}>
+            Edit Application
+          </Link>
+        </Button>
+      }
+    >
       <ApplicationInfo application={application} />
-    </div>
+    </LayoutPage>
   )
 }

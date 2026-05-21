@@ -66,7 +66,7 @@ export const updateApplication = withResult(
 )
 
 async function resolveApplication(data: ApplicationFormData): Promise<{
-  data: Parameters<typeof prisma.application.create>[0]["data"]
+  data: Prisma.ApplicationCreateInput
   companySlug: string
 }> {
   const validatedData = applicationFormSchema.parse(data)

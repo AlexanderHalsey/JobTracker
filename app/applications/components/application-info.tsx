@@ -1,8 +1,6 @@
-import { ReactNode } from "react"
-
 import Link from "next/link"
 
-import ApplicationStatusTag from "../../components/application-status-tag"
+import ApplicationStatusTag from "../components/application-status-tag"
 
 import FormattedDate from "@/components/formatted-date"
 import {
@@ -20,7 +18,7 @@ export default function ApplicationInfo({
 }: {
   application: Application
 }) {
-  const fields: { id: string; label: string; value: ReactNode }[] = [
+  const fields: { id: string; label: string; value: React.ReactNode }[] = [
     {
       id: "updatedAt",
       label: "Last Updated",
