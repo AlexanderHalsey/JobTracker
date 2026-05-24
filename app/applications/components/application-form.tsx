@@ -26,8 +26,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui"
-import FormInput from "@/components/form-input"
-import FormTextarea from "@/components/form-textarea"
 
 import type { ApplicationFormData, ApplicationFormDraft } from "../types"
 import type { Application, ApplicationStatus, Company } from "@/models"
@@ -63,45 +61,32 @@ export default function ApplicationForm({
 
   const applicationFormFields: FormFieldsConfig<ApplicationFormDraft> = {
     role: {
+      type: "text",
       label: "Role",
-      render: (controlProps, field) => (
-        <FormInput
-          {...controlProps}
-          {...field}
-          placeholder="Enter job title or role"
-          autoComplete="off"
-        />
-      ),
+      placeholder: "Enter job title or role",
+      autoComplete: "off",
     },
     company: {
+      type: "custom",
       label: "Company",
       render: (controlProps, field) => (
         <CompanyCombobox companies={companies} {...controlProps} {...field} />
       ),
     },
     listingUrl: {
+      type: "text",
       label: "Listing URL",
-      render: (controlProps, field) => (
-        <FormInput
-          {...controlProps}
-          {...field}
-          placeholder="Enter listing URL"
-          autoComplete="off"
-        />
-      ),
+      placeholder: "Enter listing URL",
+      autoComplete: "off",
     },
     jobBoard: {
+      type: "text",
       label: "Job Board",
-      render: (controlProps, field) => (
-        <FormInput
-          {...controlProps}
-          {...field}
-          placeholder="Enter job board"
-          autoComplete="off"
-        />
-      ),
+      placeholder: "Enter job board",
+      autoComplete: "off",
     },
     status: {
+      type: "custom",
       label: "Status",
       render: (controlProps, field) => (
         <Select value={field.value} onValueChange={field.onChange}>
@@ -124,6 +109,7 @@ export default function ApplicationForm({
       ),
     },
     appliedAt: {
+      type: "custom",
       label: "Applied At",
       render: (controlProps, field) => (
         <DatePicker
@@ -134,15 +120,10 @@ export default function ApplicationForm({
       ),
     },
     notes: {
+      type: "textarea",
       label: "Notes",
-      render: (controlProps, field) => (
-        <FormTextarea
-          {...controlProps}
-          {...field}
-          placeholder="Additional notes about the application"
-          autoComplete="off"
-        />
-      ),
+      placeholder: "Additional notes about the application",
+      autoComplete: "off",
     },
   }
 

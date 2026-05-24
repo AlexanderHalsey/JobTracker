@@ -7,17 +7,41 @@ import {
   type Path,
 } from "react-hook-form"
 
+import FormTagInput from "./form-tag-input"
+import FormTextarea from "./form-textarea"
+import FormInput from "./form-input"
+
 import { Field, FieldError, FieldGroup, FieldLabel } from "./ui"
 import type { ObjectValuedPaths, Prettify } from "@/types"
 
+type FieldConfig<
+  T extends Record<PropertyKey, unknown>,
+  K extends keyof T & string,
+> =
+  | { type: "text"; label: string; placeholder?: string; autoComplete?: string }
+  | {
+      type: "textarea"
+      label: string
+      placeholder?: string
+      autoComplete?: string
+    }
+  | {
+      type: "tag-input"
+      label: string
+      placeholder?: string
+      autoComplete?: string
+    }
+  | {
+      type: "custom"
+      label: string
+      render: (
+        controlProps: { id: string; "aria-invalid": boolean },
+        field: Prettify<ControllerRenderProps<T, K & Path<T>>>,
+      ) => React.ReactNode
+    }
+
 export type FormFieldsConfig<T extends Record<PropertyKey, unknown>> = {
-  [key in keyof T & string]: {
-    label: string
-    render: (
-      controlProps: { id: string; "aria-invalid": boolean },
-      field: Prettify<ControllerRenderProps<T, key & Path<T>>>,
-    ) => React.ReactNode
-  }
+  [key in keyof T & string]: FieldConfig<T, key>
 }
 
 export type DynamicFormFieldsProps<
@@ -27,6 +51,51 @@ export type DynamicFormFieldsProps<
   control: Control<TParent>
   formFields: FormFieldsConfig<TSubset>
   prefix?: ObjectValuedPaths<TParent>
+}
+
+function renderField<
+  T extends Record<PropertyKey, unknown>,
+  K extends keyof T & string,
+>(
+  config: FieldConfig<T, K>,
+  controlProps: { id: string; "aria-invalid": boolean },
+  field: Prettify<ControllerRenderProps<T, K & Path<T>>>,
+): React.ReactNode {
+  switch (config.type) {
+    case "text":
+      return (
+        <FormInput
+          {...controlProps}
+          {...(field as ControllerRenderProps)}
+          placeholder={config.placeholder}
+          autoComplete={config.autoComplete}
+        />
+      )
+    case "textarea":
+      return (
+        <FormTextarea
+          {...controlProps}
+          {...(field as ControllerRenderProps)}
+          placeholder={config.placeholder}
+          autoComplete={config.autoComplete}
+        />
+      )
+    case "tag-input":
+      return (
+        <FormTagInput
+          {...controlProps}
+          {...(field as ControllerRenderProps)}
+          placeholder={config.placeholder}
+          autoComplete={config.autoComplete}
+        />
+      )
+    case "custom":
+      return config.render(controlProps, field)
+    default:
+      throw new Error(
+        `Unsupported field type: ${(config as { type: string }).type}`,
+      )
+  }
 }
 
 export default function DynamicFormFields<
@@ -53,7 +122,8 @@ export default function DynamicFormFields<
                 <FieldLabel htmlFor={field.name}>
                   {formFields[key].label}
                 </FieldLabel>
-                {formFields[key].render(
+                {renderField(
+                  formFields[key],
                   { id: field.name, "aria-invalid": fieldState.invalid },
                   // type system can't prove that TParent at the constructed path ${prefix}.${key} has the same shape as TSubset[key]
                   field as never,

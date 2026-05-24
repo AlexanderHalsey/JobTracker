@@ -73,9 +73,9 @@ export default function ApplicationTable({
             filterValue,
             row.original.company.name,
             row.original.role,
-            row.original.jobBoard || undefined,
-            row.original.listingUrl || undefined,
-            row.original.notes || undefined,
+            row.original.jobBoard,
+            row.original.listingUrl,
+            row.original.notes,
             row.original.status,
           )
         },

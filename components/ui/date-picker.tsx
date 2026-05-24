@@ -13,19 +13,21 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover"
 
-export function DatePicker({
-  value,
-  onChange,
-  "aria-invalid": ariaInvalid,
-  ...calendarProps
-}: {
+export type DatePickerProps = {
   value?: Date
   onChange: (date: Date | undefined) => void
   "aria-invalid"?: boolean
 } & Omit<
   React.ComponentProps<typeof Calendar>,
   "value" | "onChange" | "aria-invalid" | "mode"
->) {
+>
+
+export function DatePicker({
+  value,
+  onChange,
+  "aria-invalid": ariaInvalid,
+  ...calendarProps
+}: DatePickerProps) {
   return (
     <Popover>
       <PopoverTrigger asChild>

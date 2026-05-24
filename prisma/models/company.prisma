@@ -5,7 +5,7 @@ model Company {
   website     String?
   location    String?
   size        String?
-  type        String?
+  category    String?
   stack       String[]
   description String?
   valuesNotes String?

@@ -3,8 +3,9 @@ import { getCompanyBySlug } from "@/lib/data"
 import { notFound } from "next/navigation"
 import Link from "next/link"
 
+import LayoutPage from "@/components/layout-page"
 import { Button } from "@/components/ui"
-import CompanyInfo from "./components/company-info"
+import CompanyInfo from "../components/company-info"
 import FormattedDate from "@/components/formatted-date"
 
 export default async function Page({
@@ -19,8 +20,14 @@ export default async function Page({
   if (!company) notFound()
 
   return (
-    <div className="container mx-auto py-10">
-      <h1 className="text-2xl font-bold mb-6">{company.name}</h1>
+    <LayoutPage
+      title={`Company: ${company.name}`}
+      actions={
+        <Button variant="outline" asChild>
+          <Link href={`/companies/${company.slug}/edit`}>Edit Company</Link>
+        </Button>
+      }
+    >
       <CompanyInfo company={company} />
       <h2 className="text-xl font-semibold mt-10 mb-4">Applications</h2>
       {company.applications.map((application, index) => (
@@ -36,6 +43,6 @@ export default async function Page({
           </Link>
         </Button>
       ))}
-    </div>
+    </LayoutPage>
   )
 }

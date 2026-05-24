@@ -1,5 +1,5 @@
 // components/page-loader.tsx
-import { Spinner } from "@/components/ui"
+import { Spinner } from "./ui"
 
 export function PageLoader() {
   return (

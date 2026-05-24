@@ -1,5 +1,5 @@
-import { Tag, TagVariant } from "@/components/ui"
-import { ApplicationStatus } from "@/models"
+import { Tag, type TagVariant } from "@/components/ui"
+import type { ApplicationStatus } from "@/models"
 
 export const STATUS_OPTIONS: Record<
   ApplicationStatus,
@@ -10,7 +10,7 @@ export const STATUS_OPTIONS: Record<
 > = {
   pending: {
     label: "Pending",
-    variant: "yellow",
+    variant: "grey",
   },
   interviewing: {
     label: "Interviewing",
@@ -26,7 +26,7 @@ export const STATUS_OPTIONS: Record<
   },
   withdrawn: {
     label: "Withdrawn",
-    variant: "grey",
+    variant: "yellow",
   },
 }
 

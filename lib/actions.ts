@@ -141,7 +141,10 @@ export const deleteApplication = withResult(async (id: string) => {
 })
 
 export const updateCompany = withResult(
-  async (oldSlug: string, formData: CompanyFormData) => {
+  async (
+    oldSlug: string,
+    formData: CompanyFormData,
+  ): Promise<{ newSlug: string }> => {
     const validatedData = companyFormSchema.parse(formData)
     const newSlug = nameToSlug(validatedData.name)
 
@@ -161,7 +164,10 @@ export const updateCompany = withResult(
     })
 
     updateTag(`company:${newSlug}`)
+    updateTag(`company:${oldSlug}`)
     updateTag("companies")
+
+    return { newSlug }
   },
 )
 

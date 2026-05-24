@@ -1,5 +1,3 @@
-import { ReactNode } from "react"
-
 import FormattedDate from "@/components/formatted-date"
 import {
   Field,
@@ -12,7 +10,7 @@ import {
 import type { Company } from "@/models"
 
 export default function CompanyInfo({ company }: { company: Company }) {
-  const fields: { id: string; label: string; value: ReactNode }[] = [
+  const fields: { id: string; label: string; value: React.ReactNode }[] = [
     {
       id: "updatedAt",
       label: "Last Updated",
@@ -31,7 +29,7 @@ export default function CompanyInfo({ company }: { company: Company }) {
     },
     { id: "location", label: "Location", value: company.location ?? "-" },
     { id: "size", label: "Size", value: company.size ?? "-" },
-    { id: "type", label: "Type", value: company.type ?? "-" },
+    { id: "category", label: "Category", value: company.category ?? "-" },
     {
       id: "stack",
       label: "Tech Stack",
