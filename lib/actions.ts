@@ -25,6 +25,7 @@ export const updateApplicationStatus = withResult(
 
     updateTag(`application:${id}`)
     updateTag("applications")
+    updateTag("companies")
   },
 )
 
@@ -60,8 +61,9 @@ export const updateApplication = withResult(
     updateTag("applications")
     updateTag(`application:${id}`)
     updateTag("companies")
-    updateTag(`company:${oldCompanySlug}`)
-    updateTag(`company:${response.companySlug}`)
+    new Set([oldCompanySlug, response.companySlug]).forEach((slug) =>
+      updateTag(`company:${slug}`),
+    )
   },
 )
 
@@ -136,7 +138,6 @@ export const deleteApplication = withResult(async (id: string) => {
 
   updateTag("applications")
   updateTag(`application:${id}`)
-  updateTag("companies")
   updateTag(`company:${companySlug}`)
 })
 
@@ -158,14 +159,16 @@ export const updateCompany = withResult(
       )
     }
 
-    await prisma.company.update({
+    const { applications } = await prisma.company.update({
       where: { slug: oldSlug },
       data: convertCompanyFormDataToPrisma(newSlug, validatedData),
+      select: { applications: { select: { id: true } } },
     })
 
-    updateTag(`company:${newSlug}`)
-    updateTag(`company:${oldSlug}`)
     updateTag("companies")
+    new Set([oldSlug, newSlug]).forEach((slug) => updateTag(`company:${slug}`))
+    updateTag("applications")
+    applications.forEach(({ id }) => updateTag(`application:${id}`))
 
     return { newSlug }
   },
@@ -177,4 +180,5 @@ export const deleteCompany = withResult(async (slug: string) => {
   })
 
   updateTag("companies")
+  updateTag(`company:${slug}`)
 })

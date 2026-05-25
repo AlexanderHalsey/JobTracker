@@ -177,7 +177,7 @@ export default function CompanyCombobox({
             }}
           >
             <div className="-mx-4 no-scrollbar max-h-[70vh] overflow-y-auto px-4">
-              <CompanyFormFields form={newCompanyForm} />
+              <CompanyFormFields formControl={newCompanyForm.control} />
             </div>
             <div className="border-t flex justify-end">
               <Button type="submit" className="mt-4" size="lg">
