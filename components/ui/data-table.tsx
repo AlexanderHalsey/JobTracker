@@ -3,7 +3,9 @@
 import * as React from "react"
 import {
   type ColumnDef,
-  type ColumnFiltersState,
+  type FilterFn,
+  type OnChangeFn,
+  type PaginationState,
   type RowSelectionState,
   type SortingState,
   type VisibilityState,
@@ -86,10 +88,8 @@ export interface DataTableProps<TData, TValue> {
   data: TData[]
   /** Clickable sort toggles on column headers. Per-column opt-out: `enableSorting: false`. */
   enableSorting?: boolean
-  /** Text filter input above the table scoped to one column. */
+  /** Text filter input above the table acting as a global filter. */
   enableFiltering?: boolean
-  /** The column `accessorKey` to filter on. Defaults to the first accessor column. */
-  filterColumn?: string
   filterPlaceholder?: string
   /** Client-side pagination with previous/next controls. */
   enablePagination?: boolean
@@ -101,6 +101,34 @@ export interface DataTableProps<TData, TValue> {
   enableRowSelection?: boolean
   /** Called on every selection change with the currently selected row data. */
   onRowSelectionChange?: (rows: TData[]) => void
+  /** Show a loading state. Disables interactions and shows a spinner. */
+  isPending?: boolean
+  /** Delegate pagination to the parent. Required: `pageCount`, controlled `state.pagination`, `onPaginationChange`. */
+  manualPagination?: boolean
+  /** Delegate filtering to the parent. Required: controlled `state.globalFilter`, `onGlobalFilterChange`. */
+  manualFiltering?: boolean
+  /** Delegate sorting to the parent. Required: controlled `state.sorting`, `onSortingChange`. */
+  manualSorting?: boolean
+  /** Custom global filter function. */
+  globalFilterFn?: FilterFn<TData>
+  /** Total page count. Required when `manualPagination` is true. */
+  pageCount?: number
+  /** Total row count across all pages. Used for the "x–y of total" footer; required under `manualPagination` since rows only hold the current page. */
+  totalCount?: number
+  /** Controlled state. Any axis omitted falls back to internal state. */
+  state?: Partial<{
+    pagination: PaginationState
+    sorting: SortingState
+    globalFilter: string
+  }>
+  /** Optional slot rendered in the toolbar next to the global filter input. */
+  toolbarFilterSlot?: React.ReactNode
+  /** Called when the pagination model changes. Required if `manualPagination` is true. */
+  onPaginationChange?: OnChangeFn<PaginationState>
+  /** Called when the sorting model changes. Required if `manualSorting` is true. */
+  onSortingChange?: OnChangeFn<SortingState>
+  /** Called when the global filters change. Required if `manualFiltering` is true. */
+  onGlobalFilterChange?: OnChangeFn<string>
 }
 
 export function DataTable<TData, TValue>({
@@ -108,21 +136,38 @@ export function DataTable<TData, TValue>({
   data,
   enableSorting = false,
   enableFiltering = false,
-  filterColumn,
   filterPlaceholder = "Filter…",
   enablePagination = false,
   pageSize = 10,
   enableColumnVisibility = false,
   enableRowSelection = false,
   onRowSelectionChange,
+  isPending,
+  manualPagination = false,
+  manualFiltering = false,
+  manualSorting = false,
+  globalFilterFn,
+  pageCount,
+  totalCount,
+  state: controlledState,
+  toolbarFilterSlot,
+  onPaginationChange,
+  onSortingChange,
+  onGlobalFilterChange,
 }: DataTableProps<TData, TValue>) {
   const [sorting, setSorting] = React.useState<SortingState>([])
-  const [columnFilters, setColumnFilters] = React.useState<ColumnFiltersState>(
-    [],
-  )
+  const [pagination, setPagination] = React.useState<PaginationState>({
+    pageIndex: 0,
+    pageSize,
+  })
+  const [globalFilter, setGlobalFilter] = React.useState("")
   const [columnVisibility, setColumnVisibility] =
     React.useState<VisibilityState>({})
   const [rowSelection, setRowSelection] = React.useState<RowSelectionState>({})
+
+  const resolvedSorting = controlledState?.sorting ?? sorting
+  const resolvedPagination = controlledState?.pagination ?? pagination
+  const resolvedGlobalFilter = controlledState?.globalFilter ?? globalFilter
 
   const selectionColumn = React.useMemo<ColumnDef<TData>>(
     () => ({
@@ -168,17 +213,33 @@ export function DataTable<TData, TValue>({
   const table = useReactTable({
     data,
     columns: resolvedColumns,
-    state: { sorting, columnFilters, columnVisibility, rowSelection },
-    onSortingChange: setSorting,
-    onColumnFiltersChange: setColumnFilters,
+    state: {
+      sorting: resolvedSorting,
+      pagination: resolvedPagination,
+      globalFilter: resolvedGlobalFilter,
+      columnVisibility,
+      rowSelection,
+    },
+    globalFilterFn: globalFilterFn ?? "includesString",
+    onSortingChange: onSortingChange ?? setSorting,
+    onGlobalFilterChange: onGlobalFilterChange ?? setGlobalFilter,
+    onPaginationChange: onPaginationChange ?? setPagination,
     onColumnVisibilityChange: setColumnVisibility,
     onRowSelectionChange: setRowSelection,
     getCoreRowModel: getCoreRowModel(),
-    ...(enableSorting && { getSortedRowModel: getSortedRowModel() }),
-    ...(enableFiltering && { getFilteredRowModel: getFilteredRowModel() }),
-    ...(enablePagination && { getPaginationRowModel: getPaginationRowModel() }),
+    ...(enableSorting &&
+      !manualSorting && { getSortedRowModel: getSortedRowModel() }),
+    ...(enableFiltering &&
+      !manualFiltering && { getFilteredRowModel: getFilteredRowModel() }),
+    ...(enablePagination &&
+      !manualPagination && {
+        getPaginationRowModel: getPaginationRowModel(),
+      }),
+    manualPagination,
+    manualFiltering,
+    manualSorting,
+    ...(manualPagination && pageCount !== undefined && { pageCount }),
     enableRowSelection,
-    initialState: { pagination: { pageSize } },
   })
 
   React.useEffect(() => {
@@ -191,15 +252,6 @@ export function DataTable<TData, TValue>({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [rowSelection, onRowSelectionChange])
 
-  const resolvedFilterColumn =
-    filterColumn ??
-    (
-      columns.find((c) => "accessorKey" in c) as
-        | { accessorKey?: string }
-        | undefined
-    )?.accessorKey?.replaceAll(".", "_") ??
-    ""
-
   const showToolbar = enableFiltering || enableColumnVisibility
   const showFooter = enablePagination || enableRowSelection
 
@@ -207,28 +259,10 @@ export function DataTable<TData, TValue>({
     <div className="flex flex-col gap-3">
       {showToolbar && (
         <div className="flex items-center gap-2">
-          {enableFiltering && (
-            <Input
-              value={
-                (table
-                  .getColumn(resolvedFilterColumn)
-                  ?.getFilterValue() as string) ?? ""
-              }
-              onChange={(e) =>
-                table
-                  .getColumn(resolvedFilterColumn)
-                  ?.setFilterValue(e.target.value)
-              }
-              placeholder={filterPlaceholder}
-              className="max-w-xs"
-            />
-          )}
           {enableColumnVisibility && (
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <Button variant="outline" className="ml-auto">
-                  Columns
-                </Button>
+                <Button variant="outline">Columns</Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end">
                 {table
@@ -248,11 +282,23 @@ export function DataTable<TData, TValue>({
               </DropdownMenuContent>
             </DropdownMenu>
           )}
+          {enableFiltering && (
+            <div className="ml-auto flex items-center gap-2">
+              <Input
+                value={table.getState().globalFilter}
+                onChange={(e) => table.setGlobalFilter(e.target.value)}
+                disabled={isPending}
+                placeholder={filterPlaceholder}
+                className="w-64"
+              />
+              {toolbarFilterSlot}
+            </div>
+          )}
         </div>
       )}
 
       <div className="overflow-hidden rounded-md border">
-        <Table>
+        <Table aria-busy={isPending}>
           <TableHeader>
             {table.getHeaderGroups().map((headerGroup) => (
               <TableRow key={headerGroup.id}>
@@ -268,6 +314,7 @@ export function DataTable<TData, TValue>({
                       {header.isPlaceholder ? null : canSort ? (
                         <button
                           onClick={header.column.getToggleSortingHandler()}
+                          disabled={isPending}
                           className="flex items-center gap-1 font-medium transition-colors hover:text-foreground"
                         >
                           {flexRender(
@@ -333,16 +380,25 @@ export function DataTable<TData, TValue>({
             <span />
           )}
           {enablePagination && (
-            <div className="flex items-center gap-2">
-              <span>
-                Page {table.getState().pagination.pageIndex + 1} of{" "}
-                {table.getPageCount()}
-              </span>
+            <div className="flex items-center gap-3">
+              {(() => {
+                const { pageIndex, pageSize } = table.getState().pagination
+                const rowsOnPage = table.getRowModel().rows.length
+                const total =
+                  totalCount ?? table.getFilteredRowModel().rows.length
+                const start = pageIndex * pageSize + 1
+                const end = pageIndex * pageSize + rowsOnPage
+                return (
+                  <span>
+                    {total === 0 ? "No results" : `${start}–${end} of ${total}`}
+                  </span>
+                )
+              })()}
               <Button
                 variant="outline"
                 size="sm"
                 onClick={() => table.previousPage()}
-                disabled={!table.getCanPreviousPage()}
+                disabled={!table.getCanPreviousPage() || isPending}
               >
                 Previous
               </Button>
@@ -350,7 +406,7 @@ export function DataTable<TData, TValue>({
                 variant="outline"
                 size="sm"
                 onClick={() => table.nextPage()}
-                disabled={!table.getCanNextPage()}
+                disabled={!table.getCanNextPage() || isPending}
               >
                 Next
               </Button>

@@ -21,7 +21,7 @@ export async function getApplications({
       .findMany({
         where: filter,
         include: {
-          company: { select: { id: true, slug: true, name: true } },
+          company: { select: { slug: true, name: true } },
         },
         take: pagination.take,
         skip: pagination.skip,
@@ -43,7 +43,7 @@ export async function getApplicationById(
     await prisma.application.findUnique({
       where: { id },
       include: {
-        company: { select: { id: true, slug: true, name: true } },
+        company: { select: { slug: true, name: true } },
       },
     }),
   )

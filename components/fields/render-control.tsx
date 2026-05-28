@@ -47,6 +47,7 @@ export function renderControl(
           {...props}
           options={config.options}
           placeholder={config.placeholder}
+          renderOption={config.renderOption}
         />
       )
     case "date-range":

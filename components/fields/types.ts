@@ -40,6 +40,7 @@ export type FieldConfig<TValue> =
       label: string
       options: FieldOption[]
       placeholder?: string
+      renderOption?: (option: FieldOption) => React.ReactNode
     }
   | { type: "date-range"; label: string }
   | {

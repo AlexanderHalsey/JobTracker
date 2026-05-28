@@ -25,7 +25,7 @@ import {
  * @example
  *   const w = createUrlWhereCodec<Prisma.ApplicationWhereInput>()
  *   export const applicationFilters = w.compose({
- *     company: w.multiString({ param: "company", field: "companyId" }),
+ *     company: w.multiString({ param: "company", field: "company.slug" }),
  *     status:  w.multiEnum({ param: "status", field: "status", values: STATUSES }),
  *     applied: w.dateRange({ param: "applied", field: "appliedAt" }),
  *   })
@@ -113,7 +113,9 @@ export function createUrlWhereCodec<TWhere>() {
     }): UrlWhereCodec<{ from?: Date; to?: Date }, TWhere> {
       const fromKey = `${opts.param}From`
       const toKey = `${opts.param}To`
-      const readDate = (raw: string | string[] | undefined): Date | undefined => {
+      const readDate = (
+        raw: string | string[] | undefined,
+      ): Date | undefined => {
         const text = toTrimmed(raw)
         if (!text) return undefined
         const date = parseISO(text)
@@ -161,7 +163,8 @@ export function createUrlWhereCodec<TWhere>() {
         isActive: (value) => Boolean(value),
         toWhere: (value) =>
           value
-            ? (buildSearchWhere<Partial<TWhere>>(value, opts.fields) ?? undefined)
+            ? (buildSearchWhere<Partial<TWhere>>(value, opts.fields) ??
+              undefined)
             : undefined,
       }
     },
@@ -187,7 +190,9 @@ export function createUrlWhereCodec<TWhere>() {
                 acc,
                 fragment as Record<string, unknown>,
                 (a: unknown, b: unknown) =>
-                  Array.isArray(a) && Array.isArray(b) ? [...a, ...b] : undefined,
+                  Array.isArray(a) && Array.isArray(b)
+                    ? [...a, ...b]
+                    : undefined,
               ),
             {} as Record<string, unknown>,
           ) as TWhere

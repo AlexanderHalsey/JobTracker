@@ -17,6 +17,7 @@ export function usePushSearchParams(): {
       const qs = params.toString()
       startUrlTransition(() => {
         router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false })
+        router.refresh()
       })
     },
     [router, pathname, searchParams],

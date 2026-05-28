@@ -1,4 +1,5 @@
 import { format } from "date-fns"
+import { enGB } from "date-fns/locale"
 
 type DatePattern = "date" | "date-time" | "time"
 
@@ -15,5 +16,5 @@ export default function FormattedDate({
   date: Date
   pattern?: DatePattern
 }) {
-  return <span>{format(date, PATTERN_MAP[pattern])}</span>
+  return <span>{format(date, PATTERN_MAP[pattern], { locale: enGB })}</span>
 }

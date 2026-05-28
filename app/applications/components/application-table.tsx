@@ -37,6 +37,8 @@ import { applicationPagination } from "../pagination"
 import type { PaginationValue } from "@/lib/url/pagination"
 import type { ColumnDef } from "@tanstack/react-table"
 
+const FILTER_DEBOUNCE_MS = 1000
+
 export default function ApplicationTable({
   applications,
   pagination,
@@ -189,6 +191,7 @@ export default function ApplicationTable({
     pagination: { value: pagination, codec: applicationPagination },
     search: { value: search, codec: applicationSearch },
     sort: { value: sort, codec: applicationSort },
+    debounceMs: FILTER_DEBOUNCE_MS,
   })
 
   return (
@@ -203,10 +206,15 @@ export default function ApplicationTable({
       manualFiltering
       manualSorting
       pageCount={pageCount}
+      totalCount={totalCount}
       filterPlaceholder="Search applications…"
       state={state}
       toolbarFilterSlot={
-        <ApplicationTableFilter values={filterValues} companies={companies} />
+        <ApplicationTableFilter
+          values={filterValues}
+          companies={companies}
+          debounceMs={FILTER_DEBOUNCE_MS}
+        />
       }
       {...handlers}
     />
