@@ -24,7 +24,6 @@ export const updateApplicationStatus = withResult(
     })
 
     updateTag(`application:${id}`)
-    updateTag("applications")
     updateTag("companies")
   },
 )
@@ -37,7 +36,6 @@ export const createApplication = withResult(
       data: response.data,
     })
 
-    updateTag("applications")
     updateTag("companies")
     updateTag(`company:${response.companySlug}`)
   },
@@ -58,7 +56,6 @@ export const updateApplication = withResult(
       data: response.data,
     })
 
-    updateTag("applications")
     updateTag(`application:${id}`)
     updateTag("companies")
     new Set([oldCompanySlug, response.companySlug]).forEach((slug) =>
@@ -136,9 +133,9 @@ export const deleteApplication = withResult(async (id: string) => {
     where: { id },
   })
 
-  updateTag("applications")
   updateTag(`application:${id}`)
   updateTag(`company:${companySlug}`)
+  updateTag("companies")
 })
 
 export const updateCompany = withResult(
@@ -167,7 +164,6 @@ export const updateCompany = withResult(
 
     updateTag("companies")
     new Set([oldSlug, newSlug]).forEach((slug) => updateTag(`company:${slug}`))
-    updateTag("applications")
     applications.forEach(({ id }) => updateTag(`application:${id}`))
 
     return { newSlug }

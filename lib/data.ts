@@ -4,19 +4,33 @@ import prisma from "./prisma/client"
 import { convertNullsToUndefined } from "./prisma/nulls"
 
 import type { Application, ApplicationListItem, Company } from "@/models"
+import type { Prisma } from "@generated/prisma/client"
 
-export async function getApplications(): Promise<ApplicationListItem[]> {
-  "use cache"
-  cacheTag("applications")
-  cacheLife("max")
-  return (
-    await prisma.application.findMany({
-      include: {
-        company: { select: { slug: true, name: true } },
-      },
-      orderBy: { updatedAt: "desc" },
-    })
-  ).map(convertNullsToUndefined)
+export async function getApplications({
+  pagination,
+  filter,
+  orderBy,
+}: {
+  pagination: { take: number; skip: number }
+  filter?: Prisma.ApplicationWhereInput
+  orderBy?: Prisma.ApplicationOrderByWithRelationInput
+}): Promise<{ totalCount: number; applications: ApplicationListItem[] }> {
+  const [totalCount, applications] = await Promise.all([
+    prisma.application.count({ where: filter }),
+    prisma.application
+      .findMany({
+        where: filter,
+        include: {
+          company: { select: { id: true, slug: true, name: true } },
+        },
+        take: pagination.take,
+        skip: pagination.skip,
+        orderBy: orderBy ?? { updatedAt: "desc" },
+      })
+      .then((apps) => apps.map(convertNullsToUndefined)),
+  ])
+
+  return { totalCount, applications }
 }
 
 export async function getApplicationById(
@@ -29,7 +43,7 @@ export async function getApplicationById(
     await prisma.application.findUnique({
       where: { id },
       include: {
-        company: { select: { slug: true, name: true } },
+        company: { select: { id: true, slug: true, name: true } },
       },
     }),
   )

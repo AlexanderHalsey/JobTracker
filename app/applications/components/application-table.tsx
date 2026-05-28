@@ -5,10 +5,9 @@ import { startTransition, useCallback, useMemo, useOptimistic } from "react"
 import { toast } from "sonner"
 
 import { updateApplicationStatus } from "@/lib/actions"
+import { useTableUrlState } from "@/lib/hooks"
 
 import Link from "next/link"
-
-import { isSearchMatch } from "@/lib/text-helpers"
 
 import {
   Button,
@@ -24,18 +23,36 @@ import FormattedDate from "@/components/formatted-date"
 import { RowActionsMenu } from "@/components/row-actions-menu"
 
 import ApplicationStatusTag from "./application-status-tag"
+import ApplicationTableFilter from "./application-table-filter"
 
 import {
   APPLICATION_STATUSES,
   type ApplicationStatus,
   type ApplicationListItem,
+  type Company,
 } from "@/models"
+import { applicationSearch, type ApplicationFilterValues } from "../filter"
+import { applicationSort, type ApplicationSortValue } from "../sort"
+import { applicationPagination } from "../pagination"
+import type { PaginationValue } from "@/lib/url/pagination"
 import type { ColumnDef } from "@tanstack/react-table"
 
 export default function ApplicationTable({
   applications,
+  pagination,
+  totalCount,
+  search,
+  filterValues,
+  companies,
+  sort,
 }: {
   applications: ApplicationListItem[]
+  pagination: PaginationValue
+  totalCount: number
+  search?: string
+  filterValues: ApplicationFilterValues
+  companies: Company[]
+  sort: ApplicationSortValue
 }) {
   const [displayApplications, dispatchOptimistic] = useOptimistic(
     applications,
@@ -68,17 +85,6 @@ export default function ApplicationTable({
       {
         header: "Company",
         accessorKey: "company.name",
-        filterFn: (row, _, filterValue) => {
-          return isSearchMatch(
-            filterValue,
-            row.original.company.name,
-            row.original.role,
-            row.original.jobBoard,
-            row.original.listingUrl,
-            row.original.notes,
-            row.original.status,
-          )
-        },
         cell: ({ row }) => (
           <Button variant="link" asChild>
             <Link href={`/companies/${row.original.company.slug}`}>
@@ -177,6 +183,14 @@ export default function ApplicationTable({
     [updateStatus],
   )
 
+  const pageCount = Math.max(1, Math.ceil(totalCount / pagination.pageSize))
+
+  const { state, handlers, isPending } = useTableUrlState({
+    pagination: { value: pagination, codec: applicationPagination },
+    search: { value: search, codec: applicationSearch },
+    sort: { value: sort, codec: applicationSort },
+  })
+
   return (
     <DataTable
       columns={columns}
@@ -184,6 +198,17 @@ export default function ApplicationTable({
       enableFiltering
       enablePagination
       enableSorting
+      isPending={isPending}
+      manualPagination
+      manualFiltering
+      manualSorting
+      pageCount={pageCount}
+      filterPlaceholder="Search applications…"
+      state={state}
+      toolbarFilterSlot={
+        <ApplicationTableFilter values={filterValues} companies={companies} />
+      }
+      {...handlers}
     />
   )
 }

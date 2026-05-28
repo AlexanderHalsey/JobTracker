@@ -6,6 +6,7 @@ import type {
   SortingState,
 } from "@tanstack/react-table"
 import type { UrlCodec } from "@/lib/url/codec"
+import type { PaginationValue, UrlPaginationCodec } from "@/lib/url/pagination"
 import { usePushSearchParams } from "./push-search-params"
 import { useDebouncedCallback } from "./debounced-callback"
 
@@ -21,18 +22,14 @@ export type SortUrlAdapter<TSort> = {
 }
 
 export function useTableUrlState<TSort = unknown>({
-  page,
-  pageSize,
+  pagination,
   search,
   sort,
-  defaults = { pageSize: 10 },
   debounceMs = 250,
 }: {
-  page: number
-  pageSize: number
+  pagination: { value: PaginationValue; codec: UrlPaginationCodec }
   search: { value: string | undefined; codec: UrlCodec<string | undefined> }
   sort?: { value: TSort; codec: SortUrlAdapter<TSort> }
-  defaults?: { pageSize: number }
   debounceMs?: number
 }): {
   state: {
@@ -61,13 +58,16 @@ export function useTableUrlState<TSort = unknown>({
     setLastSyncedSearch(next)
     pushSearchParams((params) => {
       search.codec.write(params, next || undefined)
-      params.delete("page")
+      pagination.codec.write(params, { page: 1, pageSize: pagination.value.pageSize })
     })
   }, debounceMs)
 
-  const pagination: PaginationState = useMemo(
-    () => ({ pageIndex: page - 1, pageSize }),
-    [page, pageSize],
+  const paginationState: PaginationState = useMemo(
+    () => pagination.codec.toPaginationState(pagination.value),
+    // pagination.value is a server-derived object; depend on its primitives to avoid
+    // identity-change re-runs when the parent re-renders with an equal-value object.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [pagination.value.page, pagination.value.pageSize],
   )
   const sorting: SortingState = useMemo(
     () => (sort ? sort.codec.toSortingState(sort.value) : []),
@@ -91,15 +91,12 @@ export function useTableUrlState<TSort = unknown>({
 
   const onPaginationChange = useCallback(
     (updater: PaginationState | ((old: PaginationState) => PaginationState)) => {
-      const next = typeof updater === "function" ? updater(pagination) : updater
+      const next = typeof updater === "function" ? updater(paginationState) : updater
       pushSearchParams((params) => {
-        if (next.pageIndex === 0) params.delete("page")
-        else params.set("page", String(next.pageIndex + 1))
-        if (next.pageSize === defaults.pageSize) params.delete("pageSize")
-        else params.set("pageSize", String(next.pageSize))
+        pagination.codec.write(params, pagination.codec.fromPaginationState(next))
       })
     },
-    [pagination, pushSearchParams, defaults.pageSize],
+    [paginationState, pagination.codec, pushSearchParams],
   )
 
   const onSortingChange = useCallback(
@@ -108,15 +105,15 @@ export function useTableUrlState<TSort = unknown>({
       const next = typeof updater === "function" ? updater(sorting) : updater
       pushSearchParams((params) => {
         sort.codec.write(params, sort.codec.fromSortingState(next))
-        params.delete("page")
+        pagination.codec.write(params, { page: 1, pageSize: pagination.value.pageSize })
       })
     },
-    [sort, sorting, pushSearchParams],
+    [sort, sorting, pagination.codec, pagination.value.pageSize, pushSearchParams],
   )
 
   return {
     state: {
-      pagination,
+      pagination: paginationState,
       sorting,
       globalFilter,
     },

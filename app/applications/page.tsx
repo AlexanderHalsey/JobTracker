@@ -1,4 +1,7 @@
-import { getApplications } from "@/lib/data"
+import { getApplications, getCompanies } from "@/lib/data"
+import { applicationQuery } from "./filter"
+import { applicationSort } from "./sort"
+import { applicationPagination } from "./pagination"
 
 import Link from "next/link"
 
@@ -6,8 +9,25 @@ import LayoutPage from "@/components/layout-page"
 import { Button } from "@/components/ui"
 import ApplicationTable from "./components/application-table"
 
-export default async function Page() {
-  const applications = await getApplications()
+export default async function Page({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>
+}) {
+  const params = await searchParams
+  const pagination = applicationPagination.parse(params)
+  const applicationQueryValues = applicationQuery.parse(params)
+  const { q: search, ...filterValues } = applicationQueryValues
+  const sortValue = applicationSort.parse(params)
+
+  const [{ totalCount, applications }, companies] = await Promise.all([
+    getApplications({
+      pagination: applicationPagination.toPrisma(pagination),
+      filter: applicationQuery.toWhere(applicationQueryValues),
+      orderBy: applicationSort.toOrderBy(sortValue),
+    }),
+    getCompanies(),
+  ])
 
   return (
     <LayoutPage
@@ -18,7 +38,15 @@ export default async function Page() {
         </Button>
       }
     >
-      <ApplicationTable applications={applications} />
+      <ApplicationTable
+        applications={applications}
+        pagination={pagination}
+        totalCount={totalCount}
+        search={search}
+        filterValues={filterValues}
+        companies={companies}
+        sort={sortValue}
+      />
     </LayoutPage>
   )
 }
