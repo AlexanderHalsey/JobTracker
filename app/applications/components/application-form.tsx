@@ -16,7 +16,7 @@ import ApplicationStatusTag, { STATUS_OPTIONS } from "./application-status-tag"
 
 import DynamicFormFields, {
   type FormFieldsConfig,
-} from "@/components/dynamic-form-fields"
+} from "@/components/fields/dynamic-form-fields"
 
 import {
   DatePicker,
@@ -69,8 +69,16 @@ export default function ApplicationForm({
     company: {
       type: "custom",
       label: "Company",
-      render: (controlProps, field) => (
-        <CompanyCombobox companies={companies} {...controlProps} {...field} />
+      render: (props) => (
+        <CompanyCombobox
+          companies={companies}
+          id={props.id}
+          name={props.name}
+          value={props.value}
+          onChange={props.onChange}
+          disabled={props.disabled}
+          aria-invalid={props["aria-invalid"]}
+        />
       ),
     },
     listingUrl: {
@@ -88,13 +96,17 @@ export default function ApplicationForm({
     status: {
       type: "custom",
       label: "Status",
-      render: (controlProps, field) => (
-        <Select value={field.value} onValueChange={field.onChange}>
+      render: (props) => (
+        <Select
+          value={props.value}
+          onValueChange={(v) => props.onChange(v as ApplicationStatus)}
+        >
           <SelectTrigger
-            {...controlProps}
-            disabled={field.disabled}
-            ref={field.ref}
-            onBlur={field.onBlur}
+            id={props.id}
+            aria-invalid={props["aria-invalid"]}
+            disabled={props.disabled}
+            ref={props.ref}
+            onBlur={props.onBlur}
           >
             <SelectValue />
           </SelectTrigger>
@@ -111,11 +123,12 @@ export default function ApplicationForm({
     appliedAt: {
       type: "custom",
       label: "Applied At",
-      render: (controlProps, field) => (
+      render: (props) => (
         <DatePicker
-          {...controlProps}
-          {...field}
-          disabled={(date) => field.disabled || date > new Date()}
+          value={props.value}
+          onChange={props.onChange}
+          aria-invalid={props["aria-invalid"]}
+          disabled={(date) => Boolean(props.disabled) || date > new Date()}
         />
       ),
     },

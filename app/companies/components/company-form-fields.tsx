@@ -2,7 +2,7 @@ import { type Control } from "react-hook-form"
 
 import DynamicFormFields, {
   type FormFieldsConfig,
-} from "@/components/dynamic-form-fields"
+} from "@/components/fields/dynamic-form-fields"
 import type { CompanyFormDraft } from "../types"
 
 export default function CompanyFormFields({
