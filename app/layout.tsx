@@ -3,7 +3,7 @@ import { Geist, Geist_Mono, Inter } from "next/font/google"
 
 import Providers from "./providers"
 
-import "@/lib/zod-config"
+import "@/lib/forms/zod-config"
 import { cn } from "@/lib/utils"
 import "./globals.css"
 

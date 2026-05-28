@@ -1,7 +1,7 @@
 "use server"
 
 import { updateTag } from "next/cache"
-import prisma from "./prisma"
+import prisma from "./prisma/client"
 
 import { ActionError, withResult } from "./actions-result"
 import { nameToSlug } from "./text-helpers"

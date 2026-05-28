@@ -1,7 +1,7 @@
 "use client"
 
 import { Toaster } from "@/components/ui"
-import "@/lib/zod-config"
+import "@/lib/forms/zod-config"
 
 export default function Providers({ children }: { children: React.ReactNode }) {
   return (

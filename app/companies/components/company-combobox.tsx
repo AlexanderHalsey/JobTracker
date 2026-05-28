@@ -5,7 +5,7 @@ import React from "react"
 import { isSearchMatch, nameToSlug } from "@/lib/text-helpers"
 
 import { useForm } from "react-hook-form"
-import { draftResolver } from "@/lib/draft-resolver"
+import { draftResolver } from "@/lib/forms/draft-resolver"
 import { companyFormSchema } from "../schemas"
 
 import { HugeiconsIcon } from "@hugeicons/react"

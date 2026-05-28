@@ -6,7 +6,7 @@ import { createApplication, updateApplication } from "@/lib/actions"
 
 import { useForm } from "react-hook-form"
 import { applicationFormSchema } from "../schemas"
-import { draftResolver } from "@/lib/draft-resolver"
+import { draftResolver } from "@/lib/forms/draft-resolver"
 
 import CompanyCombobox from "@/app/companies/components/company-combobox"
 

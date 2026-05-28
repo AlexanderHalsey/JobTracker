@@ -1,7 +1,7 @@
 import { cacheLife, cacheTag } from "next/cache"
-import prisma from "./prisma"
+import prisma from "./prisma/client"
 
-import { convertNullsToUndefined } from "./prisma-utils"
+import { convertNullsToUndefined } from "./prisma/nulls"
 
 import type { Application, ApplicationListItem, Company } from "@/models"
 

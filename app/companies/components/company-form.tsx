@@ -6,7 +6,7 @@ import { updateCompany } from "@/lib/actions"
 
 import { useForm } from "react-hook-form"
 import { companyFormSchema } from "../schemas"
-import { draftResolver } from "@/lib/draft-resolver"
+import { draftResolver } from "@/lib/forms/draft-resolver"
 
 import { toast } from "sonner"
 
