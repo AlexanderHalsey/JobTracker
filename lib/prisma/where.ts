@@ -1,3 +1,5 @@
+import { set } from "es-toolkit/compat"
+
 /**
  * Build a Prisma `where` fragment that matches a search string against any of
  * the given fields. Each whitespace-separated token must match at least one
@@ -11,6 +13,7 @@
  *     ["role", "company.name", "jobBoard"],
  *   )
  */
+
 export function buildSearchWhere<TWhere>(
   search: string | undefined,
   fields: readonly string[],
@@ -26,18 +29,8 @@ export function buildSearchWhere<TWhere>(
   return {
     AND: tokens.map((token) => ({
       OR: fields.map((field) =>
-        nestField(field, { contains: token, mode }),
+        set({}, field, { contains: token, mode }),
       ),
     })),
   } as TWhere
-}
-
-function nestField(
-  path: string,
-  leaf: Record<string, unknown>,
-): Record<string, unknown> {
-  return path.split(".").reduceRight<Record<string, unknown>>(
-    (acc, part) => ({ [part]: acc }),
-    leaf,
-  )
 }

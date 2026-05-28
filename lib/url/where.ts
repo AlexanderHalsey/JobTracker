@@ -1,3 +1,6 @@
+import { mergeWith } from "es-toolkit"
+import { set } from "es-toolkit/compat"
+import type { Paths } from "type-fest"
 import { z } from "zod"
 import { endOfDay, format, parseISO } from "date-fns"
 
@@ -44,8 +47,8 @@ export type UrlWhereState<
 
 export function createUrlWhereCodec<TWhere>() {
   return {
-    /** Multi-select over free-form string values → `{ [field]: { in } }`. */
-    multiString<K extends keyof TWhere>(opts: {
+    /** Multi-select over free-form string values → `{ [field]: { in } }`. Supports dot-path fields. */
+    multiString<K extends Paths<TWhere>>(opts: {
       param: string
       field: K
     }): UrlWhereCodec<string[], TWhere> {
@@ -55,13 +58,13 @@ export function createUrlWhereCodec<TWhere>() {
         isActive: (value) => value.length > 0,
         toWhere: (value) =>
           value.length
-            ? ({ [opts.field]: { in: value } } as Partial<TWhere>)
+            ? (set({}, opts.field, { in: value }) as Partial<TWhere>)
             : undefined,
       }
     },
 
-    /** Multi-select over a known enum → `{ [field]: { in } }`, invalid values dropped. */
-    multiEnum<K extends keyof TWhere, T extends string>(opts: {
+    /** Multi-select over a known enum → `{ [field]: { in } }`, invalid values dropped. Supports dot-path fields. */
+    multiEnum<K extends Paths<TWhere>, T extends string>(opts: {
       param: string
       field: K
       values: readonly [T, ...T[]]
@@ -73,13 +76,13 @@ export function createUrlWhereCodec<TWhere>() {
         isActive: (value) => value.length > 0,
         toWhere: (value) =>
           value.length
-            ? ({ [opts.field]: { in: value } } as Partial<TWhere>)
+            ? (set({}, opts.field, { in: value }) as Partial<TWhere>)
             : undefined,
       }
     },
 
-    /** Free-text substring match → `{ [field]: { contains, mode } }`. */
-    textContains<K extends keyof TWhere>(opts: {
+    /** Free-text substring match → `{ [field]: { contains, mode } }`. Supports dot-path fields. */
+    textContains<K extends Paths<TWhere>>(opts: {
       param: string
       field: K
       mode?: "default" | "insensitive"
@@ -90,12 +93,10 @@ export function createUrlWhereCodec<TWhere>() {
         isActive: (value) => Boolean(value),
         toWhere: (value) =>
           value
-            ? ({
-                [opts.field]: {
-                  contains: value,
-                  mode: opts.mode ?? "insensitive",
-                },
-              } as Partial<TWhere>)
+            ? (set({}, opts.field, {
+                contains: value,
+                mode: opts.mode ?? "insensitive",
+              }) as Partial<TWhere>)
             : undefined,
       }
     },
@@ -106,7 +107,7 @@ export function createUrlWhereCodec<TWhere>() {
      * yyyy-mm-dd ↔ `Date` conversion lives here, so the rest of the system
      * (popover field, server query) only ever sees `Date`s.
      */
-    dateRange<K extends keyof TWhere>(opts: {
+    dateRange<K extends Paths<TWhere>>(opts: {
       param: string
       field: K
     }): UrlWhereCodec<{ from?: Date; to?: Date }, TWhere> {
@@ -141,7 +142,7 @@ export function createUrlWhereCodec<TWhere>() {
           const range: { gte?: Date; lte?: Date } = {}
           if (value.from) range.gte = value.from
           if (value.to) range.lte = endOfDay(value.to)
-          return { [opts.field]: range } as Partial<TWhere>
+          return set({}, opts.field, range) as Partial<TWhere>
         },
       }
     },
@@ -181,18 +182,13 @@ export function createUrlWhereCodec<TWhere>() {
             .filter((f): f is Partial<TWhere> => f != null)
           if (!fragments.length) return undefined
           return fragments.reduce(
-            (acc, fragment) => {
-              for (const [k, v] of Object.entries(
+            (acc, fragment) =>
+              mergeWith(
+                acc,
                 fragment as Record<string, unknown>,
-              )) {
-                const existing = acc[k]
-                acc[k] =
-                  Array.isArray(existing) && Array.isArray(v)
-                    ? [...existing, ...v]
-                    : v
-              }
-              return acc
-            },
+                (a: unknown, b: unknown) =>
+                  Array.isArray(a) && Array.isArray(b) ? [...a, ...b] : undefined,
+              ),
             {} as Record<string, unknown>,
           ) as TWhere
         },

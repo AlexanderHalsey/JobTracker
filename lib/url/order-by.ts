@@ -1,3 +1,4 @@
+import { set } from "es-toolkit/compat"
 import { z } from "zod"
 import type { SortingState } from "@tanstack/react-table"
 
@@ -50,7 +51,7 @@ export function createUrlOrderByCodec<TOrderBy>() {
         isActive: (value) => Boolean(value),
         toOrderBy: (value) =>
           value
-            ? ({ [value.field]: value.direction } as TOrderBy)
+            ? (set({}, value.field, value.direction) as TOrderBy)
             : undefined,
         toSortingState: (value) =>
           value ? [{ id: value.field, desc: value.direction === "desc" }] : [],

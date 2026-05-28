@@ -15,7 +15,7 @@ export const APPLICATION_SEARCH_FIELDS = [
 const w = createUrlWhereCodec<Prisma.ApplicationWhereInput>()
 
 const codecs = {
-  company: w.multiString({ param: "company", field: "companyId" }),
+  company: w.multiString({ param: "company", field: "company.slug" }),
   status: w.multiEnum({
     param: "status",
     field: "status",
