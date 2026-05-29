@@ -98,7 +98,7 @@ export default function ApplicationTable({
       {
         header: "Role",
         accessorKey: "role",
-        meta: { className: "max-w-40 text-ellipsis overflow-hidden" },
+        meta: { className: "max-w-40 truncate" },
       },
       {
         header: "Status",
@@ -106,7 +106,11 @@ export default function ApplicationTable({
         cell: ({ row }) => (
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button variant="ghost" size="sm" className="px-0">
+              <Button
+                variant="ghost"
+                size="sm"
+                className="cursor-pointer px-0 hover:-translate-y-px"
+              >
                 <ApplicationStatusTag status={row.original.status} />
               </Button>
             </DropdownMenuTrigger>
@@ -136,24 +140,23 @@ export default function ApplicationTable({
       {
         header: "Job Board",
         accessorKey: "jobBoard",
-        meta: { className: "max-w-40 text-ellipsis overflow-hidden" },
+        meta: { className: "max-w-40 truncate" },
         cell: ({ row }) => row.original.jobBoard || "-",
       },
       {
         header: "Listing",
         accessorKey: "listingUrl",
-        meta: { className: "max-w-40 text-ellipsis overflow-hidden" },
+        meta: { className: "max-w-40 truncate" },
         cell: ({ row }) =>
           row.original.listingUrl ? (
-            <Button variant="link" asChild>
-              <a
-                href={row.original.listingUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                {row.original.listingUrl}
-              </a>
-            </Button>
+            <a
+              href={row.original.listingUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-primary underline-offset-4 hover:underline"
+            >
+              {row.original.listingUrl}
+            </a>
           ) : (
             "-"
           ),
@@ -161,6 +164,7 @@ export default function ApplicationTable({
       {
         header: "Actions",
         id: "actions",
+        meta: { className: "text-center" },
         cell: ({ row }) => {
           return (
             <RowActionsMenu

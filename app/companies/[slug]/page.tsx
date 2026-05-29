@@ -39,7 +39,7 @@ export default async function Page({
         >
           <Link href={`/applications/${application.id}`}>
             {`${index + 1}) ${application.role} - Applied on `}
-            {<FormattedDate date={application.appliedAt} />}
+            <FormattedDate date={application.appliedAt} />
           </Link>
         </Button>
       ))}

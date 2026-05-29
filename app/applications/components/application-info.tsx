@@ -44,15 +44,14 @@ export default function ApplicationInfo({
       id: "listingUrl",
       label: "Listing URL",
       value: application.listingUrl ? (
-        <Button variant="link" asChild className="p-0">
-          <a
-            href={application.listingUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            {application.listingUrl}
-          </a>
-        </Button>
+        <a
+          href={application.listingUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="text-primary underline-offset-4"
+        >
+          {application.listingUrl}
+        </a>
       ) : (
         "-"
       ),
