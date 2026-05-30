@@ -1,16 +1,12 @@
 "use client"
 
-import { Toaster } from "@/components/ui"
+import { Toaster, TooltipProvider } from "@/components/ui"
+import { composeProviders } from "@/lib/compose-providers"
 import { createPendingActions } from "@/lib/pending-actions"
 import "@/lib/forms/zod-config"
 
 import type { ApplicationStatus } from "@/models"
 
-/**
- * Project binding for the generic pending-actions registry. Declare each
- * feature → payload-type here; consumers reference features by key with full
- * type-safety.
- */
 const { PendingActionsProvider, usePendingActions } = createPendingActions<{
   deleteApplication: string
   deleteCompany: string
@@ -18,13 +14,15 @@ const { PendingActionsProvider, usePendingActions } = createPendingActions<{
   bulkStatusApplications: { ids: string[]; status: ApplicationStatus }
 }>()
 
-export { usePendingActions }
+const AppProviders = composeProviders(TooltipProvider, PendingActionsProvider)
 
 export default function Providers({ children }: { children: React.ReactNode }) {
   return (
     <>
-      <PendingActionsProvider>{children}</PendingActionsProvider>
+      <AppProviders>{children}</AppProviders>
       <Toaster richColors position="top-right" />
     </>
   )
 }
+
+export { usePendingActions }

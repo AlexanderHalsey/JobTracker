@@ -1,10 +1,21 @@
 import { cacheLife, cacheTag } from "next/cache"
+import { subDays } from "date-fns"
 import prisma from "./prisma/client"
 
 import { convertNullsToUndefined } from "./prisma/nulls"
 
 import type { Application, ApplicationListItem, Company } from "@/models"
 import type { Prisma } from "@generated/prisma/client"
+
+export async function getFollowupCount(): Promise<number> {
+  "use cache"
+  cacheTag("followup-count")
+  cacheLife("days")
+  const cutoff = subDays(new Date(), 14)
+  return prisma.application.count({
+    where: { status: "pending", appliedAt: { lt: cutoff } },
+  })
+}
 
 export async function getApplications({
   pagination,

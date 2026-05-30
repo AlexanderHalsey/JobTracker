@@ -131,6 +131,8 @@ export interface DataTableProps<TData, TValue> {
     globalFilter: string
     rowSelection: RowSelectionState
   }>
+  /** Optional slot rendered in the toolbar on the left, before the search input group. */
+  toolbarLeadingSlot?: React.ReactNode
   /** Optional slot rendered in the toolbar next to the global filter input. */
   toolbarFilterSlot?: React.ReactNode
   /** Optional slot rendered in the footer alongside the row-selection count. */
@@ -167,6 +169,7 @@ export function DataTable<TData, TValue>({
   pageCount,
   totalCount,
   state: controlledState,
+  toolbarLeadingSlot,
   toolbarFilterSlot,
   onPaginationChange,
   onSortingChange,
@@ -291,6 +294,7 @@ export function DataTable<TData, TValue>({
               </DropdownMenuContent>
             </DropdownMenu>
           )}
+          {toolbarLeadingSlot}
           {enableFiltering && (
             <div className="ml-auto flex items-center gap-2">
               <Input

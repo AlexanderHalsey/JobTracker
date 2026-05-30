@@ -1,4 +1,4 @@
-import { getApplications, getCompanies } from "@/lib/data"
+import { getApplications, getCompanies, getFollowupCount } from "@/lib/data"
 import { applicationQuery } from "./filter"
 import { applicationSort } from "./sort"
 import { applicationPagination } from "./pagination"
@@ -20,14 +20,16 @@ export default async function Page({
   const { q: search, ...filterValues } = applicationQueryValues
   const sortValue = applicationSort.parse(params)
 
-  const [{ totalCount, applications }, companies] = await Promise.all([
-    getApplications({
-      pagination: applicationPagination.toPrisma(pagination),
-      filter: applicationQuery.toWhere(applicationQueryValues),
-      orderBy: applicationSort.toOrderBy(sortValue),
-    }),
-    getCompanies(),
-  ])
+  const [{ totalCount, applications }, companies, followupCount] =
+    await Promise.all([
+      getApplications({
+        pagination: applicationPagination.toPrisma(pagination),
+        filter: applicationQuery.toWhere(applicationQueryValues),
+        orderBy: applicationSort.toOrderBy(sortValue),
+      }),
+      getCompanies(),
+      getFollowupCount(),
+    ])
 
   return (
     <LayoutPage
@@ -46,6 +48,7 @@ export default async function Page({
         filterValues={filterValues}
         companies={companies}
         sort={sortValue}
+        followupCount={followupCount}
       />
     </LayoutPage>
   )

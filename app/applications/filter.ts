@@ -32,7 +32,7 @@ const { q: applicationSearch, ...filterCodecs } = codecs
 export const applicationQuery = w.compose(codecs)
 // Filter-only view — for the popover: write / clear / count never touch `q`.
 export const applicationFilters = w.compose(filterCodecs)
-// Search-only view — for the search box: write / clear / count only cares about `q`.
+// Search-only view — for the search box.
 export { applicationSearch }
 
 export type ApplicationFilterValues = InferValues<typeof applicationFilters>

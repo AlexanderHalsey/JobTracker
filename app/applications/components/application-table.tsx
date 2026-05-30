@@ -9,6 +9,9 @@ import {
 } from "react"
 
 import { toast } from "sonner"
+import { differenceInDays } from "date-fns"
+import { ClockAlertIcon } from "@hugeicons/core-free-icons"
+import { HugeiconsIcon } from "@hugeicons/react"
 
 import {
   deleteApplications,
@@ -16,7 +19,8 @@ import {
   updateApplicationsStatus,
 } from "@/lib/actions"
 import { unwrap } from "@/lib/unwrap"
-import { useTableUrlState } from "@/lib/hooks"
+import { cn } from "@/lib/utils"
+import { useTableUrlState, usePushSearchParams } from "@/lib/hooks"
 import { usePendingActions } from "@/app/providers"
 
 import Link from "next/link"
@@ -30,6 +34,9 @@ import {
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuTrigger,
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
 } from "@/components/ui"
 import { ConfirmDialog } from "@/components/confirm-dialog"
 import FormattedDate from "@/components/formatted-date"
@@ -39,9 +46,14 @@ import ApplicationStatusTag from "./application-status-tag"
 import ApplicationTableFilter from "./application-table-filter"
 import { DeleteApplicationMenuItem } from "./delete-application-button"
 
-import { applicationSearch, type ApplicationFilterValues } from "../filter"
+import {
+  applicationSearch,
+  applicationFilters,
+  type ApplicationFilterValues,
+} from "../filter"
 import { applicationSort, type ApplicationSortValue } from "../sort"
 import { applicationPagination } from "../pagination"
+import { FOLLOWUP_DAYS, followupCutoff } from "../followup"
 
 import {
   APPLICATION_STATUSES,
@@ -67,6 +79,7 @@ export default function ApplicationTable({
   filterValues,
   companies,
   sort,
+  followupCount,
 }: {
   applications: ApplicationListItem[]
   pagination: PaginationValue
@@ -75,6 +88,7 @@ export default function ApplicationTable({
   filterValues: ApplicationFilterValues
   companies: Company[]
   sort: ApplicationSortValue
+  followupCount: number
 }) {
   const { values, schedule } = usePendingActions()
 
@@ -161,18 +175,59 @@ export default function ApplicationTable({
     })
   }, [selectedApplications, schedule])
 
+  const [isFollowupActive, setIsFollowupActive] = useState(false)
+
+  const { pushSearchParams } = usePushSearchParams()
+
+  const toggleFollowup = useCallback(() => {
+    pushSearchParams((params) => {
+      if (isFollowupActive) {
+        setIsFollowupActive(false)
+        applicationFilters.write(params, applicationFilters.empty())
+      } else {
+        setIsFollowupActive(true)
+        applicationFilters.write(params, {
+          ...applicationFilters.empty(),
+          status: ["pending"],
+          applied: { to: followupCutoff() },
+        })
+        params.delete("page")
+      }
+    })
+  }, [isFollowupActive, pushSearchParams])
+
   const columns = useMemo<ColumnDef<ApplicationListItem>[]>(
     () => [
       {
         header: "Company",
         accessorKey: "company.name",
-        cell: ({ row }) => (
-          <Button variant="link" asChild className="px-0">
-            <Link href={`/companies/${row.original.company.slug}`}>
-              {row.original.company.name}
-            </Link>
-          </Button>
-        ),
+        cell: ({ row }) => {
+          const { company, appliedAt, status } = row.original
+          const daysOld = appliedAt
+            ? differenceInDays(new Date(), appliedAt)
+            : 0
+          const needsFollowup = status === "pending" && daysOld >= FOLLOWUP_DAYS
+          return (
+            <div className="flex items-center gap-1.5">
+              <Button variant="link" asChild className="px-0">
+                <Link href={`/companies/${company.slug}`}>{company.name}</Link>
+              </Button>
+              {needsFollowup && (
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <span className="inline-flex cursor-default text-amber-500">
+                      <HugeiconsIcon icon={ClockAlertIcon} size={14} />
+                    </span>
+                  </TooltipTrigger>
+                  <TooltipContent>
+                    {daysOld} day{daysOld === 1 ? "" : "s"} since applied —
+                    follow up
+                  </TooltipContent>
+                </Tooltip>
+              )}
+            </div>
+          )
+        },
       },
       {
         header: "Role",
@@ -341,6 +396,23 @@ export default function ApplicationTable({
       filterPlaceholder="Search applications…"
       state={{ ...state, rowSelection }}
       onRowSelectionChange={setRowSelection}
+      toolbarLeadingSlot={
+        followupCount > 0 ? (
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={toggleFollowup}
+            className={cn(
+              "rounded-full",
+              isFollowupActive
+                ? "border-amber-400 bg-amber-100 text-amber-800 hover:bg-amber-100 hover:text-amber-800"
+                : "border-amber-300 text-amber-700 hover:bg-amber-50 hover:text-amber-700",
+            )}
+          >
+            ⚠ {followupCount} need follow-up
+          </Button>
+        ) : null
+      }
       toolbarFilterSlot={
         <ApplicationTableFilter
           values={filterValues}
