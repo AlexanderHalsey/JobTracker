@@ -26,6 +26,13 @@ import {
 } from "@/components/ui/dropdown-menu"
 import { Input } from "@/components/ui/input"
 import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select"
+import {
   Table,
   TableBody,
   TableCell,
@@ -99,8 +106,10 @@ export interface DataTableProps<TData, TValue> {
   enableColumnVisibility?: boolean
   /** Prepends a checkbox column for row selection. */
   enableRowSelection?: boolean
-  /** Called on every selection change with the currently selected row data. */
-  onRowSelectionChange?: (rows: TData[]) => void
+  /** Stable row identity used by TanStack for selection bookkeeping. Required under manual pagination — without it, selection keys by row index and carries over to the wrong rows on page change. */
+  getRowId?: (row: TData) => string
+  /** Called on every selection change. Pass `setRowSelection` from the parent when controlling selection externally. */
+  onRowSelectionChange?: OnChangeFn<RowSelectionState>
   /** Show a loading state. Disables interactions and shows a spinner. */
   isPending?: boolean
   /** Delegate pagination to the parent. Required: `pageCount`, controlled `state.pagination`, `onPaginationChange`. */
@@ -120,9 +129,14 @@ export interface DataTableProps<TData, TValue> {
     pagination: PaginationState
     sorting: SortingState
     globalFilter: string
+    rowSelection: RowSelectionState
   }>
   /** Optional slot rendered in the toolbar next to the global filter input. */
   toolbarFilterSlot?: React.ReactNode
+  /** Optional slot rendered in the footer alongside the row-selection count. */
+  rowSelectionActionsSlot?: React.ReactNode
+  /** Page size options shown in the footer select when pagination is enabled. */
+  pageSizeOptions?: number[]
   /** Called when the pagination model changes. Required if `manualPagination` is true. */
   onPaginationChange?: OnChangeFn<PaginationState>
   /** Called when the sorting model changes. Required if `manualSorting` is true. */
@@ -141,8 +155,11 @@ export function DataTable<TData, TValue>({
   pageSize = 10,
   enableColumnVisibility = false,
   enableRowSelection = false,
+  getRowId,
   onRowSelectionChange,
   isPending,
+  rowSelectionActionsSlot,
+  pageSizeOptions = [10, 25, 50],
   manualPagination = false,
   manualFiltering = false,
   manualSorting = false,
@@ -168,6 +185,7 @@ export function DataTable<TData, TValue>({
   const resolvedSorting = controlledState?.sorting ?? sorting
   const resolvedPagination = controlledState?.pagination ?? pagination
   const resolvedGlobalFilter = controlledState?.globalFilter ?? globalFilter
+  const resolvedRowSelection = controlledState?.rowSelection ?? rowSelection
 
   const selectionColumn = React.useMemo<ColumnDef<TData>>(
     () => ({
@@ -213,19 +231,20 @@ export function DataTable<TData, TValue>({
   const table = useReactTable({
     data,
     columns: resolvedColumns,
+    ...(getRowId && { getRowId }),
     state: {
       sorting: resolvedSorting,
       pagination: resolvedPagination,
       globalFilter: resolvedGlobalFilter,
       columnVisibility,
-      rowSelection,
+      rowSelection: resolvedRowSelection,
     },
     globalFilterFn: globalFilterFn ?? "includesString",
     onSortingChange: onSortingChange ?? setSorting,
     onGlobalFilterChange: onGlobalFilterChange ?? setGlobalFilter,
     onPaginationChange: onPaginationChange ?? setPagination,
     onColumnVisibilityChange: setColumnVisibility,
-    onRowSelectionChange: setRowSelection,
+    onRowSelectionChange: onRowSelectionChange ?? setRowSelection,
     getCoreRowModel: getCoreRowModel(),
     ...(enableSorting &&
       !manualSorting && { getSortedRowModel: getSortedRowModel() }),
@@ -241,16 +260,6 @@ export function DataTable<TData, TValue>({
     ...(manualPagination && pageCount !== undefined && { pageCount }),
     enableRowSelection,
   })
-
-  React.useEffect(() => {
-    onRowSelectionChange?.(
-      table.getFilteredSelectedRowModel().rows.map((r) => r.original),
-    )
-    // table is excluded: useReactTable returns a new reference every render
-    // (TanStack v8 / React Compiler incompatibility). rowSelection is the real
-    // trigger — when it changes, table's model is already updated.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [rowSelection, onRowSelectionChange])
 
   const showToolbar = enableFiltering || enableColumnVisibility
   const showFooter = enablePagination || enableRowSelection
@@ -371,16 +380,36 @@ export function DataTable<TData, TValue>({
 
       {showFooter && (
         <div className="flex items-center justify-between text-xs text-muted-foreground">
-          {enableRowSelection ? (
-            <span>
-              {table.getFilteredSelectedRowModel().rows.length} of{" "}
-              {table.getFilteredRowModel().rows.length} row(s) selected
-            </span>
-          ) : (
-            <span />
-          )}
+          <div className="flex items-center gap-3">
+            {enableRowSelection &&
+              table.getFilteredSelectedRowModel().rows.length > 0 && (
+                <>
+                  <span>
+                    {table.getFilteredSelectedRowModel().rows.length} of{" "}
+                    {table.getFilteredRowModel().rows.length} row(s) selected
+                  </span>
+                  {rowSelectionActionsSlot}
+                </>
+              )}
+          </div>
           {enablePagination && (
             <div className="flex items-center gap-3">
+              <Select
+                value={String(table.getState().pagination.pageSize)}
+                onValueChange={(v) => table.setPageSize(Number(v))}
+                disabled={isPending}
+              >
+                <SelectTrigger size="sm">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {pageSizeOptions.map((size) => (
+                    <SelectItem key={size} value={String(size)}>
+                      {size} per page
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
               {(() => {
                 const { pageIndex, pageSize } = table.getState().pagination
                 const rowsOnPage = table.getRowModel().rows.length

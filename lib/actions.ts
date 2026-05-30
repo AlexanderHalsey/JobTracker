@@ -138,6 +138,32 @@ export const deleteApplication = withResult(async (id: string) => {
   updateTag("companies")
 })
 
+export const deleteApplications = withResult(async (ids: string[]) => {
+  const apps = await prisma.application.findMany({
+    where: { id: { in: ids } },
+    select: { company: { select: { slug: true } } },
+  })
+  const slugs = new Set(apps.map((a) => a.company.slug))
+
+  await prisma.application.deleteMany({ where: { id: { in: ids } } })
+
+  ids.forEach((id) => updateTag(`application:${id}`))
+  slugs.forEach((slug) => updateTag(`company:${slug}`))
+  updateTag("companies")
+})
+
+export const updateApplicationsStatus = withResult(
+  async (ids: string[], status: ApplicationStatus) => {
+    await prisma.application.updateMany({
+      where: { id: { in: ids } },
+      data: { status },
+    })
+
+    ids.forEach((id) => updateTag(`application:${id}`))
+    updateTag("companies")
+  },
+)
+
 export const updateCompany = withResult(
   async (
     oldSlug: string,

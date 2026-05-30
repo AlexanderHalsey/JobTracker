@@ -1,10 +1,21 @@
 "use client"
 
-import { startTransition, useCallback, useMemo, useOptimistic } from "react"
+import {
+  startTransition,
+  useCallback,
+  useMemo,
+  useOptimistic,
+  useState,
+} from "react"
 
 import { toast } from "sonner"
 
-import { updateApplicationStatus } from "@/lib/actions"
+import {
+  deleteApplications,
+  updateApplicationStatus,
+  updateApplicationsStatus,
+} from "@/lib/actions"
+import { unwrap } from "@/lib/unwrap"
 import { useTableUrlState } from "@/lib/hooks"
 import { usePendingActions } from "@/app/providers"
 
@@ -20,6 +31,7 @@ import {
   DropdownMenuLabel,
   DropdownMenuTrigger,
 } from "@/components/ui"
+import { ConfirmDialog } from "@/components/confirm-dialog"
 import FormattedDate from "@/components/formatted-date"
 import { RowActionsMenu } from "@/components/row-actions-menu"
 
@@ -38,7 +50,12 @@ import {
   type Company,
 } from "@/models"
 import type { PaginationValue } from "@/lib/url/pagination"
-import type { ColumnDef } from "@tanstack/react-table"
+import type {
+  ColumnDef,
+  OnChangeFn,
+  PaginationState,
+  RowSelectionState,
+} from "@tanstack/react-table"
 
 const FILTER_DEBOUNCE_MS = 1000
 
@@ -59,20 +76,47 @@ export default function ApplicationTable({
   companies: Company[]
   sort: ApplicationSortValue
 }) {
-  const { values } = usePendingActions()
-  const pendingDeletes = new Set(values("deleteApplication"))
+  const { values, schedule } = usePendingActions()
 
-  // The base excludes rows mid-undo (deferred delete owned by the provider);
-  // the reducer then layers optimistic status changes on top.
+  const pendingDeletes = new Set([
+    ...values("deleteApplication"),
+    ...values("bulkDeleteApplications").flat(),
+  ])
+
+  // Pending bulk status updates derive their display state from the pending-actions
+  // registry, so undo auto-cleans the override when forget() is called.
+  const pendingStatusValues = values("bulkStatusApplications")
+  const pendingStatusMap = new Map<string, ApplicationStatus>()
+  pendingStatusValues.forEach(({ ids, status }) => {
+    ids.forEach((id) => pendingStatusMap.set(id, status))
+  })
+
+  // Base layer: exclude rows mid-undo-delete, apply any pending-bulk-status overrides.
+  const baseApplications = applications
+    .filter((app) => !pendingDeletes.has(app.id))
+    .map((app) =>
+      pendingStatusMap.has(app.id)
+        ? { ...app, status: pendingStatusMap.get(app.id)! }
+        : app,
+    )
+
+  // Optimistic layer on top for in-flight single status updates.
   const [displayApplications, dispatchOptimistic] = useOptimistic(
-    applications.filter((app) => !pendingDeletes.has(app.id)),
-    (prev, action: { id: string; status: ApplicationStatus }) => {
-      const i = prev.findIndex((app) => app.id === action.id)
+    baseApplications,
+    (prev, { id, status }: { id: string; status: ApplicationStatus }) => {
+      const i = prev.findIndex((app) => app.id === id)
       if (i === -1) return prev
       const next = [...prev]
-      next[i] = { ...next[i], status: action.status }
+      next[i] = { ...next[i], status }
       return next
     },
+  )
+
+  const [rowSelection, setRowSelection] = useState<RowSelectionState>({})
+
+  const selectedApplications = useMemo(
+    () => displayApplications.filter((app) => rowSelection[app.id]),
+    [displayApplications, rowSelection],
   )
 
   const updateStatus = useCallback(
@@ -90,13 +134,40 @@ export default function ApplicationTable({
     [dispatchOptimistic],
   )
 
+  const bulkUpdateStatus = useCallback(
+    (status: ApplicationStatus) => {
+      const ids = selectedApplications.map((app) => app.id)
+      const n = ids.length
+      setRowSelection({})
+      schedule(
+        "bulkStatusApplications",
+        { ids, status },
+        {
+          message: `${n} application${n === 1 ? "" : "s"} updated`,
+          commit: () => updateApplicationsStatus(ids, status).then(unwrap),
+        },
+      )
+    },
+    [selectedApplications, schedule],
+  )
+
+  const bulkDelete = useCallback(() => {
+    const ids = selectedApplications.map((app) => app.id)
+    const n = ids.length
+    setRowSelection({})
+    schedule("bulkDeleteApplications", ids, {
+      message: `${n} application${n === 1 ? "" : "s"} deleted`,
+      commit: () => deleteApplications(ids).then(unwrap),
+    })
+  }, [selectedApplications, schedule])
+
   const columns = useMemo<ColumnDef<ApplicationListItem>[]>(
     () => [
       {
         header: "Company",
         accessorKey: "company.name",
         cell: ({ row }) => (
-          <Button variant="link" asChild>
+          <Button variant="link" asChild className="px-0">
             <Link href={`/companies/${row.original.company.slug}`}>
               {row.original.company.name}
             </Link>
@@ -190,12 +261,67 @@ export default function ApplicationTable({
 
   const pageCount = Math.max(1, Math.ceil(totalCount / pagination.pageSize))
 
-  const { state, handlers, isPending } = useTableUrlState({
+  const {
+    state,
+    handlers: {
+      onPaginationChange: pushPagination,
+      onSortingChange,
+      onGlobalFilterChange,
+    },
+    isPending,
+  } = useTableUrlState({
     pagination: { value: pagination, codec: applicationPagination },
     search: { value: search, codec: applicationSearch },
     sort: { value: sort, codec: applicationSort },
     debounceMs: FILTER_DEBOUNCE_MS,
   })
+
+  const onPaginationChange = useCallback<OnChangeFn<PaginationState>>(
+    (updater) => {
+      setRowSelection({})
+      pushPagination(updater)
+    },
+    [pushPagination],
+  )
+
+  const n = selectedApplications.length
+
+  const bulkStatusDropdown = (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <Button variant="outline" size="sm">
+          Set status
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent>
+        <DropdownMenuGroup>
+          {APPLICATION_STATUSES.map((status) => (
+            <DropdownMenuItem
+              key={status}
+              onSelect={() => bulkUpdateStatus(status)}
+            >
+              <ApplicationStatusTag status={status} />
+            </DropdownMenuItem>
+          ))}
+        </DropdownMenuGroup>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  )
+
+  const bulkDeleteButton = (
+    <ConfirmDialog
+      trigger={
+        <Button variant="destructive" size="sm">
+          Delete selected
+        </Button>
+      }
+      action={bulkDelete}
+      title={`Delete ${n} application${n === 1 ? "" : "s"}?`}
+      description="This will delete the selected applications. You'll have a few seconds to undo."
+      confirmLabel="Delete"
+      confirmVariant="destructive"
+    />
+  )
 
   return (
     <DataTable
@@ -204,6 +330,8 @@ export default function ApplicationTable({
       enableFiltering
       enablePagination
       enableSorting
+      enableRowSelection
+      getRowId={(row) => row.id}
       isPending={isPending}
       manualPagination
       manualFiltering
@@ -211,7 +339,8 @@ export default function ApplicationTable({
       pageCount={pageCount}
       totalCount={totalCount}
       filterPlaceholder="Search applications…"
-      state={state}
+      state={{ ...state, rowSelection }}
+      onRowSelectionChange={setRowSelection}
       toolbarFilterSlot={
         <ApplicationTableFilter
           values={filterValues}
@@ -219,7 +348,15 @@ export default function ApplicationTable({
           debounceMs={FILTER_DEBOUNCE_MS}
         />
       }
-      {...handlers}
+      rowSelectionActionsSlot={
+        <>
+          {bulkStatusDropdown}
+          {bulkDeleteButton}
+        </>
+      }
+      onPaginationChange={onPaginationChange}
+      onSortingChange={onSortingChange}
+      onGlobalFilterChange={onGlobalFilterChange}
     />
   )
 }
