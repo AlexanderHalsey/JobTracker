@@ -1,3 +1,5 @@
+import "server-only"
+
 import { unstable_rethrow } from "next/navigation"
 import { Prisma } from "@/prisma/generated/prisma/client"
 
@@ -7,6 +9,7 @@ export type ActionErrorCode =
   | "INVALID_REFERENCE"
   | "INVALID_ID"
   | "COMPANY_EXISTS"
+  | "HAS_APPLICATIONS"
 
 export class ActionError extends Error {
   constructor(

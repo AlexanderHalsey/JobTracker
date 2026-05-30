@@ -7,6 +7,7 @@ import LayoutPage from "@/components/layout-page"
 import { Button } from "@/components/ui"
 import CompanyInfo from "../components/company-info"
 import FormattedDate from "@/components/formatted-date"
+import DeleteCompanyButton from "../components/delete-company-button"
 
 export default async function Page({
   params,
@@ -23,9 +24,12 @@ export default async function Page({
     <LayoutPage
       title={`Company: ${company.name}`}
       actions={
-        <Button variant="outline" asChild>
-          <Link href={`/companies/${company.slug}/edit`}>Edit Company</Link>
-        </Button>
+        <>
+          <Button variant="outline" asChild>
+            <Link href={`/companies/${company.slug}/edit`}>Edit</Link>
+          </Button>
+          <DeleteCompanyButton company={company} />
+        </>
       }
     >
       <CompanyInfo company={company} />

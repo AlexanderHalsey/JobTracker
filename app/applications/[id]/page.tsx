@@ -5,6 +5,7 @@ import { notFound } from "next/navigation"
 
 import LayoutPage from "@/components/layout-page"
 import ApplicationInfo from "../components/application-info"
+import DeleteApplicationButton from "../components/delete-application-button"
 import { Button } from "@/components/ui"
 
 export default async function Page({
@@ -22,11 +23,16 @@ export default async function Page({
     <LayoutPage
       title={`Application: ${application.role} - ${application.company.name}`}
       actions={
-        <Button variant="outline" asChild>
-          <Link href={`/applications/${application.id}/edit`}>
-            Edit Application
-          </Link>
-        </Button>
+        <>
+          <Button variant="outline" asChild size="lg">
+            <Link href={`/applications/${application.id}/edit`}>Edit</Link>
+          </Button>
+          <DeleteApplicationButton
+            id={application.id}
+            redirectTo="/applications"
+            size="lg"
+          />
+        </>
       }
     >
       <ApplicationInfo application={application} />

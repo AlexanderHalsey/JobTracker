@@ -1,0 +1,58 @@
+"use client"
+
+import { useCallback } from "react"
+
+import Link from "next/link"
+import { useRouter } from "next/navigation"
+
+import { deleteCompany } from "@/lib/actions"
+import { unwrap } from "@/lib/unwrap"
+
+import { usePendingActions } from "@/app/providers"
+
+import { ConfirmDialog } from "@/components/confirm-dialog"
+import { Button } from "@/components/ui/button"
+
+import type { Company } from "@/models"
+
+export default function DeleteCompanyButton({ company }: { company: Company }) {
+  const { schedule } = usePendingActions()
+  const router = useRouter()
+
+  const applicationCount = company.applications.length
+
+  const onDelete = useCallback(() => {
+    schedule("deleteCompany", company.slug, {
+      message: "Company deleted",
+      commit: () => deleteCompany(company.slug).then(unwrap),
+    })
+    router.push("/applications")
+  }, [company.slug, schedule, router])
+
+  return (
+    <ConfirmDialog
+      trigger={<Button variant="destructive">Delete</Button>}
+      action={onDelete}
+      title="Delete company?"
+      description={
+        applicationCount > 0 ? (
+          <>
+            {company.name} still has {applicationCount} application
+            {applicationCount === 1 ? "" : "s"}. Delete them first.{" "}
+            <Link
+              href={`/applications?company=${company.slug}`}
+              className="text-primary underline-offset-4 hover:underline"
+            >
+              Manage applications
+            </Link>
+          </>
+        ) : (
+          `This permanently deletes ${company.name}. This action cannot be undone.`
+        )
+      }
+      confirmDisabled={applicationCount > 0}
+      confirmLabel="Delete"
+      confirmVariant="destructive"
+    />
+  )
+}

@@ -171,9 +171,22 @@ export const updateCompany = withResult(
 )
 
 export const deleteCompany = withResult(async (slug: string) => {
-  await prisma.company.delete({
+  const {
+    id,
+    _count: { applications },
+  } = await prisma.company.findUniqueOrThrow({
     where: { slug },
+    select: { id: true, _count: { select: { applications: true } } },
   })
+
+  if (applications > 0) {
+    throw new ActionError(
+      "HAS_APPLICATIONS",
+      "Delete this company's applications before deleting the company",
+    )
+  }
+
+  await prisma.company.delete({ where: { id } })
 
   updateTag("companies")
   updateTag(`company:${slug}`)

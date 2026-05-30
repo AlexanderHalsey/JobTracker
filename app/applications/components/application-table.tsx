@@ -6,6 +6,7 @@ import { toast } from "sonner"
 
 import { updateApplicationStatus } from "@/lib/actions"
 import { useTableUrlState } from "@/lib/hooks"
+import { usePendingActions } from "@/app/providers"
 
 import Link from "next/link"
 
@@ -24,6 +25,11 @@ import { RowActionsMenu } from "@/components/row-actions-menu"
 
 import ApplicationStatusTag from "./application-status-tag"
 import ApplicationTableFilter from "./application-table-filter"
+import { DeleteApplicationMenuItem } from "./delete-application-button"
+
+import { applicationSearch, type ApplicationFilterValues } from "../filter"
+import { applicationSort, type ApplicationSortValue } from "../sort"
+import { applicationPagination } from "../pagination"
 
 import {
   APPLICATION_STATUSES,
@@ -31,9 +37,6 @@ import {
   type ApplicationListItem,
   type Company,
 } from "@/models"
-import { applicationSearch, type ApplicationFilterValues } from "../filter"
-import { applicationSort, type ApplicationSortValue } from "../sort"
-import { applicationPagination } from "../pagination"
 import type { PaginationValue } from "@/lib/url/pagination"
 import type { ColumnDef } from "@tanstack/react-table"
 
@@ -56,8 +59,13 @@ export default function ApplicationTable({
   companies: Company[]
   sort: ApplicationSortValue
 }) {
+  const { values } = usePendingActions()
+  const pendingDeletes = new Set(values("deleteApplication"))
+
+  // The base excludes rows mid-undo (deferred delete owned by the provider);
+  // the reducer then layers optimistic status changes on top.
   const [displayApplications, dispatchOptimistic] = useOptimistic(
-    applications,
+    applications.filter((app) => !pendingDeletes.has(app.id)),
     (prev, action: { id: string; status: ApplicationStatus }) => {
       const i = prev.findIndex((app) => app.id === action.id)
       if (i === -1) return prev
@@ -71,11 +79,11 @@ export default function ApplicationTable({
     (id: string, status: ApplicationStatus) => {
       startTransition(async () => {
         dispatchOptimistic({ id, status })
-        try {
-          await updateApplicationStatus(id, status)
+        const result = await updateApplicationStatus(id, status)
+        if (result.ok) {
           toast.success("Application status updated")
-        } catch {
-          toast.error("Failed to update application status")
+        } else {
+          toast.error(result.message)
         }
       })
     },
@@ -165,25 +173,16 @@ export default function ApplicationTable({
         header: "Actions",
         id: "actions",
         meta: { className: "text-center" },
-        cell: ({ row }) => {
-          return (
-            <RowActionsMenu
-              actions={[
-                {
-                  label: "View",
-                  href: `/applications/${row.original.id}`,
-                },
-                {
-                  label: "Delete",
-                  onClick: () => {
-                    // Handle delete action
-                  },
-                  variant: "destructive",
-                },
-              ]}
-            />
-          )
-        },
+        cell: ({ row }) => (
+          <RowActionsMenu
+            actions={[
+              { label: "View", href: `/applications/${row.original.id}` },
+              {
+                node: <DeleteApplicationMenuItem id={row.original.id} />,
+              },
+            ]}
+          />
+        ),
       },
     ],
     [updateStatus],

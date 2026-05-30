@@ -1,18 +1,13 @@
 import { createUrlWhereCodec } from "@/lib/url/where"
 import type { InferValues } from "@/lib/url/codec"
 
-import { APPLICATION_STATUSES } from "@/models"
+import { APPLICATION_STATUSES, type ApplicationListItem } from "@/models"
 import type { Prisma } from "@/prisma/generated/prisma/browser"
 
-export const APPLICATION_SEARCH_FIELDS = [
-  "company.name",
-  "role",
-  "jobBoard",
-  "listingUrl",
-  "notes",
-] as const
-
-const w = createUrlWhereCodec<Prisma.ApplicationWhereInput>()
+const w = createUrlWhereCodec<
+  Prisma.ApplicationWhereInput,
+  ApplicationListItem
+>()
 
 const codecs = {
   company: w.multiString({ param: "company", field: "company.slug" }),
@@ -25,7 +20,10 @@ const codecs = {
   jobBoard: w.textContains({ param: "jobBoard", field: "jobBoard" }),
   listing: w.textContains({ param: "listing", field: "listingUrl" }),
   applied: w.dateRange({ param: "applied", field: "appliedAt" }),
-  q: w.textSearch({ param: "q", fields: APPLICATION_SEARCH_FIELDS }),
+  q: w.textSearch({
+    param: "q",
+    fields: ["company.name", "role", "jobBoard", "listingUrl", "notes"],
+  }),
 }
 
 const { q: applicationSearch, ...filterCodecs } = codecs

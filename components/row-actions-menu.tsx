@@ -1,5 +1,6 @@
 "use client"
 
+import { Fragment } from "react"
 import Link from "next/link"
 
 import { MoreHorizontalIcon } from "@hugeicons/core-free-icons"
@@ -15,15 +16,17 @@ import {
 
 import type { Prettify } from "@/types"
 
-type RowAction = Prettify<
-  {
-    label: string
-    variant?: "default" | "destructive"
-  } & (
-    | { href: string; onClick?: never }
-    | { onClick: () => void; href?: never }
-  )
->
+type RowAction =
+  | Prettify<
+      {
+        label: string
+        variant?: "default" | "destructive"
+      } & (
+        | { href: string; onClick?: never }
+        | { onClick: () => void; href?: never }
+      )
+    >
+  | { node: React.ReactNode }
 
 export function RowActionsMenu({ actions }: { actions: RowAction[] }) {
   return (
@@ -34,8 +37,10 @@ export function RowActionsMenu({ actions }: { actions: RowAction[] }) {
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
-        {actions.map((action) =>
-          "onClick" in action ? (
+        {actions.map((action, i) =>
+          "node" in action ? (
+            <Fragment key={i}>{action.node}</Fragment>
+          ) : "onClick" in action ? (
             <DropdownMenuItem
               key={action.label}
               onClick={action.onClick}

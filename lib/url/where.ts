@@ -19,11 +19,18 @@ import {
 
 /**
  * A `UrlCodec` that also projects its value into a fragment of a Prisma `where`.
- * Build these through {@link createUrlWhereCodec} so each `field` is type checked
- * against `keyof TWhere`, then assemble them with `.compose()`.
+ * Build these through {@link createUrlWhereCodec} — each `field` is a dot-path
+ * into the `where` (applied at runtime via `set`) — then assemble them with
+ * `.compose()`.
+ *
+ * `field` paths are type-checked via `Paths<TModel>` against the *model* row
+ * type passed as the second type argument — NOT the Prisma `where`. Pointing
+ * `Paths` at the `where` (`Paths<ApplicationWhereInput>`) makes the checker hang:
+ * it's large and self-recursive (`AND`/`OR`/`NOT`, relations, per-field operator
+ * objects). The flat model has none of that, so `Paths` over it is cheap.
  *
  * @example
- *   const w = createUrlWhereCodec<Prisma.ApplicationWhereInput>()
+ *   const w = createUrlWhereCodec<Prisma.ApplicationWhereInput, ApplicationListItem>()
  *   export const applicationFilters = w.compose({
  *     company: w.multiString({ param: "company", field: "company.slug" }),
  *     status:  w.multiEnum({ param: "status", field: "status", values: STATUSES }),
@@ -45,12 +52,12 @@ export type UrlWhereState<
   toWhere: (values: CodecValues<TCodecs>) => TWhere | undefined
 }
 
-export function createUrlWhereCodec<TWhere>() {
+export function createUrlWhereCodec<TWhere, TModel>() {
   return {
     /** Multi-select over free-form string values → `{ [field]: { in } }`. Supports dot-path fields. */
-    multiString<K extends Paths<TWhere>>(opts: {
+    multiString(opts: {
       param: string
-      field: K
+      field: Paths<TModel> & string
     }): UrlWhereCodec<string[], TWhere> {
       return {
         parse: (params) => toArray(params[opts.param]),
@@ -64,9 +71,9 @@ export function createUrlWhereCodec<TWhere>() {
     },
 
     /** Multi-select over a known enum → `{ [field]: { in } }`, invalid values dropped. Supports dot-path fields. */
-    multiEnum<K extends Paths<TWhere>, T extends string>(opts: {
+    multiEnum<T extends string>(opts: {
       param: string
-      field: K
+      field: Paths<TModel> & string
       values: readonly [T, ...T[]]
     }): UrlWhereCodec<T[], TWhere> {
       const schema = z.array(z.enum(opts.values)).catch([])
@@ -82,9 +89,9 @@ export function createUrlWhereCodec<TWhere>() {
     },
 
     /** Free-text substring match → `{ [field]: { contains, mode } }`. Supports dot-path fields. */
-    textContains<K extends Paths<TWhere>>(opts: {
+    textContains(opts: {
       param: string
-      field: K
+      field: Paths<TModel> & string
       mode?: "default" | "insensitive"
     }): UrlWhereCodec<string | undefined, TWhere> {
       return {
@@ -107,9 +114,9 @@ export function createUrlWhereCodec<TWhere>() {
      * yyyy-mm-dd ↔ `Date` conversion lives here, so the rest of the system
      * (popover field, server query) only ever sees `Date`s.
      */
-    dateRange<K extends Paths<TWhere>>(opts: {
+    dateRange(opts: {
       param: string
-      field: K
+      field: Paths<TModel> & string
     }): UrlWhereCodec<{ from?: Date; to?: Date }, TWhere> {
       const fromKey = `${opts.param}From`
       const toKey = `${opts.param}To`
@@ -155,7 +162,7 @@ export function createUrlWhereCodec<TWhere>() {
      */
     textSearch(opts: {
       param: string
-      fields: readonly string[]
+      fields: readonly (Paths<TModel> & string)[]
     }): UrlWhereCodec<string | undefined, TWhere> {
       return {
         parse: (params) => toTrimmed(params[opts.param]),
