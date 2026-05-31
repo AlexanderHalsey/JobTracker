@@ -4,7 +4,12 @@ import prisma from "./prisma/client"
 
 import { convertNullsToUndefined } from "./prisma/nulls"
 
-import type { Application, ApplicationListItem, Company } from "@/models"
+import type {
+  Action,
+  Application,
+  ApplicationListItem,
+  Company,
+} from "@/models"
 import type { Prisma } from "@generated/prisma/client"
 
 export async function getFollowupCount(): Promise<number> {
@@ -93,5 +98,14 @@ export async function getCompanyBySlug(
         },
       },
     }),
+  )
+}
+
+export async function getAction(name: string): Promise<Action | undefined> {
+  "use cache"
+  cacheTag("actions")
+  cacheLife("max")
+  return convertNullsToUndefined(
+    await prisma.action.findUnique({ where: { name } }),
   )
 }

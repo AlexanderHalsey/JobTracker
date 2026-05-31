@@ -1,0 +1,6 @@
+model Action {
+  name        String   @id
+  command     String
+  description String?
+  updatedAt   DateTime @updatedAt
+}
