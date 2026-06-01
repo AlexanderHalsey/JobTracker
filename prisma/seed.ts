@@ -20,6 +20,16 @@ async function main() {
     ),
     skipDuplicates: true,
   })
+  // Uncomment to seed the search action.
+  // await prisma.action.createMany({
+  //   data: [
+  //     {
+  //       name: "search",
+  //       description: "Run the full search pipeline for the day",
+  //       command: "~/scripts/run-search.sh",
+  //     },
+  //   ],
+  // })
 }
 
 main()
