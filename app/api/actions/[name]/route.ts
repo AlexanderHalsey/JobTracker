@@ -1,8 +1,7 @@
 import { spawn } from "child_process"
 
 import { getAction } from "@/lib/data"
-import { RESULT_SENTINEL } from "@/lib/action-runner"
-import { makeLineBuffer } from "@/lib/streams"
+import { encodeActionStream } from "@/lib/action-runner"
 
 import type { NextRequest } from "next/server"
 
@@ -17,63 +16,30 @@ export async function POST(
     return Response.json({ error: "Action not found" }, { status: 404 })
   }
 
-  const encoder = new TextEncoder()
+  const { stream, stdout, stderr, finish } = encodeActionStream()
 
-  const stream = new ReadableStream({
-    start(controller) {
-      let closed = false
+  const child = spawn("sh", ["-c", action.command], { detached: true })
 
-      function enqueue(chunk: string) {
-        if (!closed) controller.enqueue(encoder.encode(chunk))
+  child.stdin.end()
+
+  child.stdout.on("data", stdout.handle)
+  child.stderr.on("data", stderr.handle)
+
+  child.on("close", (code) => finish(code))
+  child.on("error", (err) => finish(-1, err.message))
+
+  req.signal.addEventListener("abort", () => {
+    if (child.pid !== undefined) {
+      const pgid = -child.pid
+      function killGroup(SIG: NodeJS.Signals) {
+        try {
+          process.kill(pgid, SIG)
+        } catch {}
       }
-
-      function close() {
-        if (!closed) {
-          closed = true
-          controller.close()
-        }
-      }
-
-      const child = spawn("sh", ["-c", action.command], { detached: true })
-
-      const stdout = makeLineBuffer((line) => {
-        if (line.startsWith(RESULT_SENTINEL)) {
-          enqueue(
-            `event: result\ndata: ${line.slice(RESULT_SENTINEL.length)}\n\n`,
-          )
-        } else {
-          enqueue(`data: ${line}\n\n`)
-        }
-      })
-
-      const stderr = makeLineBuffer((line) => {
-        enqueue(`data: [stderr] ${line}\n\n`)
-      })
-
-      child.stdout.on("data", stdout.handle)
-      child.stderr.on("data", stderr.handle)
-
-      child.on("close", (code: number | null) => {
-        stdout.flush()
-        stderr.flush()
-
-        const exitCode = code ?? -1
-        enqueue(
-          `event: ${exitCode === 0 ? "done" : "error"}\ndata: ${JSON.stringify({ exitCode })}\n\n`,
-        )
-        close()
-      })
-
-      req.signal.addEventListener("abort", () => {
-        if (child.pid !== undefined) {
-          try {
-            process.kill(-child.pid, "SIGTERM")
-          } catch {
-            // child already exited
-          }
-        }
-      })
-    },
+      killGroup("SIGTERM")
+      const sigkill = setTimeout(() => killGroup("SIGKILL"), 5000)
+      child.once("close", () => clearTimeout(sigkill))
+    }
   })
 
   return new Response(stream, {

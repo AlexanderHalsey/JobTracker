@@ -20,3 +20,5 @@ export function makeLineBuffer(onLine: (line: string) => void) {
     },
   }
 }
+
+export type LineBuffer = ReturnType<typeof makeLineBuffer>
