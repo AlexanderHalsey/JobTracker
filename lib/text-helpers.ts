@@ -1,4 +1,5 @@
 import slugify from "slugify"
+import { camelCase } from "es-toolkit"
 
 export function isSearchMatch(
   needle: string,
@@ -20,4 +21,21 @@ export function isSearchMatch(
 
 export function nameToSlug(name: string): string {
   return slugify(name, { lower: true })
+}
+
+type SnakeToCamelCase<S extends string> =
+  S extends `${infer Head}_${infer Tail}`
+    ? `${Head}${Capitalize<SnakeToCamelCase<Tail>>}`
+    : S
+
+type ShallowSnakeToCamelKeys<T> = {
+  [K in keyof T as SnakeToCamelCase<K & string>]: T[K]
+} & {}
+
+export function shallowSnakeToCamel<T extends Record<string, unknown>>(
+  obj: T,
+): ShallowSnakeToCamelKeys<T> {
+  return Object.fromEntries(
+    Object.entries(obj).map(([k, v]) => [camelCase(k), v]),
+  ) as ShallowSnakeToCamelKeys<T>
 }

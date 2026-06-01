@@ -1,0 +1,24 @@
+model Report {
+  id            String        @id @default(cuid())
+  date          DateTime
+  narrative     String?
+  listingsFound Int
+  entries       ReportEntry[]
+  createdAt     DateTime      @default(now())
+}
+
+model ReportEntry {
+  id           String  @id @default(cuid())
+  reportId     String
+  report       Report  @relation(fields: [reportId], references: [id], onDelete: Cascade)
+  company      String
+  role         String
+  location     String?
+  remotePolicy String?
+  contract     String?
+  listingUrl   String?
+  techFit      String?
+  valuesNotes  String?
+
+  @@unique([reportId, company, role])
+}
