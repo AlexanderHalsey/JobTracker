@@ -2,7 +2,7 @@ import { mergeWith } from "es-toolkit"
 import { set } from "es-toolkit/compat"
 import type { Paths } from "type-fest"
 import { z } from "zod"
-import { endOfDay, format, parseISO } from "date-fns"
+import { endOfDay, formatISO, parseISO, startOfDay } from "date-fns"
 
 import { buildSearchWhere } from "@/lib/prisma/where"
 
@@ -137,19 +137,23 @@ export function createUrlWhereCodec<TWhere, TModel>() {
           writeSingle(
             params,
             fromKey,
-            value.from ? format(value.from, "yyyy-MM-dd") : undefined,
+            value.from
+              ? formatISO(value.from, { representation: "date" })
+              : undefined,
           )
           writeSingle(
             params,
             toKey,
-            value.to ? format(value.to, "yyyy-MM-dd") : undefined,
+            value.to
+              ? formatISO(value.to, { representation: "date" })
+              : undefined,
           )
         },
         isActive: (value) => Boolean(value.from || value.to),
         toWhere: (value) => {
           if (!value.from && !value.to) return undefined
           const range: { gte?: Date; lte?: Date } = {}
-          if (value.from) range.gte = value.from
+          if (value.from) range.gte = startOfDay(value.from)
           if (value.to) range.lte = endOfDay(value.to)
           return set({}, opts.field, range) as Partial<TWhere>
         },
