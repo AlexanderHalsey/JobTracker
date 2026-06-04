@@ -13,6 +13,8 @@ import {
 
 import { companyFormSchema, type CompanyFormData } from "@/app/companies"
 
+import type { ReportData } from "./report/parser"
+
 import type { ApplicationStatus } from "@/models"
 import type { Prisma } from "@/prisma/generated/prisma/client"
 
@@ -222,4 +224,41 @@ export const deleteCompany = withResult(async (slug: string) => {
 
   updateTag("companies")
   updateTag(`company:${slug}`)
+})
+
+export const addReport = withResult(async (report: ReportData) => {
+  await prisma.report.create({
+    data: {
+      date: report.date,
+      narrative: report.narrative,
+      listingsFound: report.listingsFound,
+      entries: {
+        createMany: {
+          data: report.entries.map((entry) => ({
+            company: entry.company,
+            role: entry.role,
+            location: entry.location,
+            remotePolicy: entry.remotePolicy,
+            contract: entry.contract,
+            listingUrl: entry.listingUrl,
+            jobBoard: entry.jobBoard,
+            website: entry.website,
+            size: entry.size,
+            category: entry.category,
+            stack: entry.stack,
+            description: entry.description,
+            seniority: entry.seniority,
+            salary: entry.salary,
+            techFit: entry.techFit,
+            valuesFit: entry.valuesFit,
+            valuesNotes: entry.valuesNotes,
+            notes: entry.notes,
+            standout: entry.standout,
+          })),
+        },
+      },
+    },
+  })
+
+  updateTag("reports")
 })

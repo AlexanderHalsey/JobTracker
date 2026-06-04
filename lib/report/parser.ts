@@ -10,8 +10,19 @@ export const reportEntryDataSchema = z
     remote_policy: z.string().optional(),
     contract: z.string().optional(),
     listing_url: z.string().optional(),
+    jobBoard: z.string().optional(),
+    website: z.string().optional(),
+    size: z.string().optional(),
+    category: z.string().optional(),
+    stack: z.string().optional(),
+    description: z.string().optional(),
+    seniority: z.string().optional(),
+    salary: z.string().optional(),
     tech_fit: z.string().optional(),
+    values_fit: z.string().optional(),
     values_notes: z.string().optional(),
+    notes: z.string().optional(),
+    standout: z.boolean().optional(),
   })
   .transform(shallowSnakeToCamel)
 

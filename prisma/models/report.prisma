@@ -17,8 +17,20 @@ model ReportEntry {
   remotePolicy String?
   contract     String?
   listingUrl   String?
+  jobBoard     String?
+  website      String?
+  size         String?
+  category     String?
+  stack        String?
+  description  String?
+  seniority    String?
+  salary       String?
   techFit      String?
+  valuesFit    String?
   valuesNotes  String?
+  notes        String?
+  standout     Boolean @default(false)
+  applied      Boolean @default(false)
 
   @@unique([reportId, company, role])
 }
