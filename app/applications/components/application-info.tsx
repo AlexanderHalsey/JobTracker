@@ -1,15 +1,11 @@
-import Link from "next/link"
-
 import ApplicationStatusTag from "../components/application-status-tag"
 
+import DescriptionList, {
+  type DescriptionListField,
+} from "@/components/description-list"
 import FormattedDate from "@/components/formatted-date"
-import {
-  Button,
-  Field,
-  FieldDescription,
-  FieldGroup,
-  FieldLabel,
-} from "@/components/ui"
+import ExternalLink from "@/components/external-link"
+import NavLink from "@/components/nav-link"
 
 import type { Application } from "@/models"
 
@@ -18,7 +14,7 @@ export default function ApplicationInfo({
 }: {
   application: Application
 }) {
-  const fields: { id: string; label: string; value: React.ReactNode }[] = [
+  const fields = [
     {
       id: "updatedAt",
       label: "Last Updated",
@@ -39,45 +35,28 @@ export default function ApplicationInfo({
       label: "Applied At",
       value: <FormattedDate date={application.appliedAt} />,
     },
-    { id: "jobBoard", label: "Job Board", value: application.jobBoard ?? "-" },
+    { id: "jobBoard", label: "Job Board", value: application.jobBoard },
     {
       id: "listingUrl",
       label: "Listing URL",
-      value: application.listingUrl ? (
-        <a
-          href={application.listingUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="text-primary underline-offset-4"
-        >
-          {application.listingUrl}
-        </a>
-      ) : (
-        "-"
-      ),
+      value: application.listingUrl && <ExternalLink url={application.listingUrl} />,
     },
     {
       id: "company",
       label: "Company",
       value: (
-        <Button variant="link" asChild className="p-0">
-          <Link href={`/companies/${application.company.slug}`}>
-            {application.company.name}
-          </Link>
-        </Button>
+        <NavLink href={`/companies/${application.company.slug}`}>
+          {application.company.name}
+        </NavLink>
       ),
     },
-    { id: "notes", label: "Notes", value: application.notes ?? "-" },
-  ]
+    {
+      id: "notes",
+      label: "Notes",
+      value: application.notes,
+      colSpan: "full",
+    },
+  ] satisfies DescriptionListField[]
 
-  return (
-    <FieldGroup className="grid md:grid-cols-2 gap-x-8">
-      {fields.map((field) => (
-        <Field key={field.id} className="mb-1">
-          <FieldLabel>{field.label}</FieldLabel>
-          <FieldDescription>{field.value}</FieldDescription>
-        </Field>
-      ))}
-    </FieldGroup>
-  )
+  return <DescriptionList fields={fields} colMd={2} colSm={1} />
 }

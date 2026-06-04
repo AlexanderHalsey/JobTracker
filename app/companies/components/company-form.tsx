@@ -3,10 +3,12 @@
 import { useRouter } from "next/navigation"
 
 import { updateCompany } from "@/lib/actions"
+import { unwrap } from "@/lib/unwrap"
 
 import { useForm } from "react-hook-form"
 import { companyFormSchema } from "../schemas"
 import { draftResolver } from "@/lib/forms/draft-resolver"
+import { useFormSubmit } from "@/lib/forms/use-form-submit"
 
 import { toast } from "sonner"
 
@@ -32,40 +34,18 @@ export default function CompanyForm({
     defaultValues: company,
   })
 
-  const onSubmit = async (data: CompanyFormData) => {
-    try {
-      const response = await updateCompany(company.slug, data)
-      if (response.ok) {
-        toast.success("Company updated")
-        router.push(`/companies/${response.data.newSlug}`)
-      } else {
-        if (response.errorCode === "COMPANY_EXISTS") {
-          form.setError(
-            "name",
-            { type: "manual", message: response.message },
-            { shouldFocus: true },
-          )
-        } else {
-          toast.error(response.message || "An error occurred")
-        }
-      }
-    } catch {
-      toast.error("Failed to update company")
-    }
-  }
+  const { handleSubmit } = useFormSubmit({
+    form,
+    action: async (data) => unwrap(await updateCompany(company.slug, data)),
+    onSuccess: (data) => {
+      toast.success("Company updated")
+      router.push(`/companies/${data.newSlug}`)
+    },
+    fieldErrors: { COMPANY_EXISTS: "name" },
+  })
 
   return (
-    <form
-      id={formId}
-      onSubmit={(e) => {
-        if (form.formState.isSubmitting) {
-          e.preventDefault()
-          return
-        }
-        form.handleSubmit(onSubmit)(e)
-      }}
-      className={className}
-    >
+    <form id={formId} onSubmit={handleSubmit} className={className}>
       <CompanyFormFields formControl={form.control} />
     </form>
   )

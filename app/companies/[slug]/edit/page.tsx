@@ -2,9 +2,8 @@ import { notFound } from "next/navigation"
 
 import { getCompanyBySlug } from "@/lib/data"
 
-import LayoutPage from "@/components/layout-page"
+import FormPage from "@/components/form-page"
 import CompanyForm from "../../components/company-form"
-import { Button } from "@/components/ui"
 
 export default async function Page({
   params,
@@ -20,15 +19,12 @@ export default async function Page({
   const formId = `edit-company-form-${slug}`
 
   return (
-    <LayoutPage
+    <FormPage
       title={`Edit Company: ${company.name}`}
-      actions={
-        <Button type="submit" form={formId} size="lg">
-          Update
-        </Button>
-      }
+      formId={formId}
+      submitLabel="Update"
     >
       <CompanyForm formId={formId} company={company} className="w-96" />
-    </LayoutPage>
+    </FormPage>
   )
 }

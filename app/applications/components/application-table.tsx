@@ -23,7 +23,7 @@ import { cn } from "@/lib/utils"
 import { useTableUrlState, usePushSearchParams } from "@/lib/hooks"
 import { usePendingActions } from "@/app/providers"
 
-import Link from "next/link"
+import NavLink from "@/components/nav-link"
 
 import {
   Button,
@@ -41,6 +41,7 @@ import {
 import { ConfirmDialog } from "@/components/confirm-dialog"
 import FormattedDate from "@/components/formatted-date"
 import { RowActionsMenu } from "@/components/row-actions-menu"
+import ExternalLink from "@/components/external-link"
 
 import ApplicationStatusTag from "./application-status-tag"
 import ApplicationTableFilter from "./application-table-filter"
@@ -54,6 +55,7 @@ import {
 import { applicationSort, type ApplicationSortValue } from "../sort"
 import { applicationPagination } from "../pagination"
 import { FOLLOWUP_DAYS, followupCutoff } from "../followup"
+import { orDash } from "@/lib/text-helpers"
 
 import {
   APPLICATION_STATUSES,
@@ -209,13 +211,11 @@ export default function ApplicationTable({
           const needsFollowup = status === "pending" && daysOld >= FOLLOWUP_DAYS
           return (
             <div className="flex items-center gap-1.5">
-              <Button variant="link" asChild className="px-0">
-                <Link href={`/companies/${company.slug}`}>{company.name}</Link>
-              </Button>
+              <NavLink href={`/companies/${company.slug}`}>{company.name}</NavLink>
               {needsFollowup && (
                 <Tooltip>
                   <TooltipTrigger asChild>
-                    <span className="inline-flex cursor-default text-amber-500">
+                    <span className="inline-flex cursor-default text-status-warning">
                       <HugeiconsIcon icon={ClockAlertIcon} size={14} />
                     </span>
                   </TooltipTrigger>
@@ -275,25 +275,14 @@ export default function ApplicationTable({
         header: "Job Board",
         accessorKey: "jobBoard",
         meta: { className: "max-w-40 truncate" },
-        cell: ({ row }) => row.original.jobBoard || "-",
+        cell: ({ row }) => orDash(row.original.jobBoard),
       },
       {
         header: "Listing",
         accessorKey: "listingUrl",
         meta: { className: "max-w-40 truncate" },
         cell: ({ row }) =>
-          row.original.listingUrl ? (
-            <a
-              href={row.original.listingUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-primary underline-offset-4 hover:underline"
-            >
-              {row.original.listingUrl}
-            </a>
-          ) : (
-            "-"
-          ),
+          orDash(row.original.listingUrl && <ExternalLink url={row.original.listingUrl} />),
       },
       {
         header: "Actions",

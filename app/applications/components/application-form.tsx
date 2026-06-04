@@ -3,10 +3,12 @@
 import { useRouter } from "next/navigation"
 
 import { createApplication, updateApplication } from "@/lib/actions"
+import { unwrap } from "@/lib/unwrap"
 
 import { useForm } from "react-hook-form"
 import { applicationFormSchema } from "../schemas"
 import { draftResolver } from "@/lib/forms/draft-resolver"
+import { useFormSubmit } from "@/lib/forms/use-form-submit"
 
 import CompanyCombobox from "@/app/companies/components/company-combobox"
 
@@ -140,49 +142,25 @@ export default function ApplicationForm({
     },
   }
 
-  const onSubmit = async (data: ApplicationFormData) => {
-    try {
-      const response = await (application
-        ? updateApplication(application.id, data)
-        : createApplication(data))
-      if (response.ok) {
-        toast.success(
-          application ? "Application updated" : "Application created",
-        )
-        router.push(
-          application ? `/applications/${application.id}` : "/applications",
-        )
-      } else {
-        if (response.errorCode === "COMPANY_EXISTS") {
-          form.setError(
-            "company",
-            {
-              type: "manual",
-              message: response.message,
-            },
-            { shouldFocus: true },
-          )
-        } else {
-          toast.error(response.message || "An error occurred")
-        }
-      }
-    } catch {
-      toast.error("An unexpected error occurred")
-    }
-  }
+  const { handleSubmit } = useFormSubmit({
+    form,
+    action: async (data) =>
+      unwrap(
+        await (application
+          ? updateApplication(application.id, data)
+          : createApplication(data)),
+      ),
+    onSuccess: () => {
+      toast.success(application ? "Application updated" : "Application created")
+      router.push(
+        application ? `/applications/${application.id}` : "/applications",
+      )
+    },
+    fieldErrors: { COMPANY_EXISTS: "company" },
+  })
 
   return (
-    <form
-      id={formId}
-      onSubmit={(e) => {
-        if (form.formState.isSubmitting) {
-          e.preventDefault()
-          return
-        }
-        form.handleSubmit(onSubmit)(e)
-      }}
-      className={className}
-    >
+    <form id={formId} onSubmit={handleSubmit} className={className}>
       <DynamicFormFields
         control={form.control}
         formFields={applicationFormFields}

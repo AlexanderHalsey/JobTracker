@@ -66,7 +66,7 @@ export function ActionOutputPanel({
             <HugeiconsIcon
               icon={CheckmarkCircle02Icon}
               strokeWidth={2}
-              className="size-4 text-green-500"
+              className="size-4 text-status-success"
             />
             <span className="flex-1">Completed</span>
           </>
@@ -76,7 +76,7 @@ export function ActionOutputPanel({
             <HugeiconsIcon
               icon={MultiplicationSignCircleIcon}
               strokeWidth={2}
-              className="size-4 text-red-500"
+              className="size-4 text-status-error"
             />
             <span className="flex-1">
               {errorMessage ??

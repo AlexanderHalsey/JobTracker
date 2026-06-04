@@ -1,8 +1,6 @@
 import { getCompanies } from "@/lib/data"
 
-import LayoutPage from "@/components/layout-page"
-import { Button } from "@/components/ui"
-
+import FormPage from "@/components/form-page"
 import ApplicationForm from "../components/application-form"
 
 export default async function Page() {
@@ -10,21 +8,8 @@ export default async function Page() {
 
   const formId = "new-application-form"
   return (
-    <LayoutPage
-      title="New Application"
-      actions={
-        <Button type="submit" form={formId} size="lg">
-          Create
-        </Button>
-      }
-    >
-      <div className="flex justify-center">
-        <ApplicationForm
-          formId={formId}
-          companies={companies}
-          className="w-96"
-        />
-      </div>
-    </LayoutPage>
+    <FormPage title="New Application" formId={formId} submitLabel="Create">
+      <ApplicationForm formId={formId} companies={companies} className="w-96" />
+    </FormPage>
   )
 }

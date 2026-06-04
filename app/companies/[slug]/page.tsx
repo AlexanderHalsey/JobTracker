@@ -8,6 +8,7 @@ import { Button } from "@/components/ui"
 import CompanyInfo from "../components/company-info"
 import FormattedDate from "@/components/formatted-date"
 import DeleteCompanyButton from "../components/delete-company-button"
+import NavLink from "@/components/nav-link"
 
 export default async function Page({
   params,
@@ -35,17 +36,14 @@ export default async function Page({
       <CompanyInfo company={company} />
       <h2 className="text-xl font-semibold mt-10 mb-4">Applications</h2>
       {company.applications.map((application, index) => (
-        <Button
-          variant="link"
-          asChild
+        <NavLink
           key={application.id}
-          className="px-0 mb-3"
+          href={`/applications/${application.id}`}
+          className="mb-3"
         >
-          <Link href={`/applications/${application.id}`}>
-            {`${index + 1}) ${application.role} - Applied on `}
-            <FormattedDate date={application.appliedAt} />
-          </Link>
-        </Button>
+          {`${index + 1}) ${application.role} - Applied on `}
+          <FormattedDate date={application.appliedAt} />
+        </NavLink>
       ))}
     </LayoutPage>
   )

@@ -1,6 +1,10 @@
 import slugify from "slugify"
 import { camelCase } from "es-toolkit"
 
+export function orDash(value: React.ReactNode): React.ReactNode {
+  return value || "—"
+}
+
 export function isSearchMatch(
   needle: string,
   ...haystack: (string | undefined)[]

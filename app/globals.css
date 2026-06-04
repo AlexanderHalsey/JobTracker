@@ -46,6 +46,9 @@
   --radius-2xl: calc(var(--radius) * 1.8);
   --radius-3xl: calc(var(--radius) * 2.2);
   --radius-4xl: calc(var(--radius) * 2.6);
+  --color-status-success: var(--color-green-500);
+  --color-status-error: var(--color-red-500);
+  --color-status-warning: var(--color-amber-500);
 }
 
 :root {
@@ -116,6 +119,9 @@
   --sidebar-border: oklch(1 0 0 / 10%);
   --sidebar-ring: oklch(0.556 0 0);
 }
+
+@source inline("{grid-cols,sm:grid-cols,md:grid-cols,lg:grid-cols}-{1,2,3,4}");
+@source inline("col-span-{1,2,3,4,full}");
 
 @layer base {
   * {

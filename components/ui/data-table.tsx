@@ -3,19 +3,25 @@
 import * as React from "react"
 import {
   type ColumnDef,
+  type ExpandedState,
   type FilterFn,
   type OnChangeFn,
   type PaginationState,
+  type Row,
   type RowSelectionState,
   type SortingState,
   type VisibilityState,
   flexRender,
   getCoreRowModel,
+  getExpandedRowModel,
   getFilteredRowModel,
   getPaginationRowModel,
   getSortedRowModel,
   useReactTable,
 } from "@tanstack/react-table"
+import { ArrowRight01Icon } from "@hugeicons/core-free-icons"
+import { HugeiconsIcon } from "@hugeicons/react"
+import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
 import {
@@ -40,6 +46,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table"
+import EmptyState from "@/components/empty-state"
 
 function SortIcon({ direction }: { direction: "asc" | "desc" | false }) {
   if (direction === "asc") {
@@ -106,6 +113,12 @@ export interface DataTableProps<TData, TValue> {
   enableColumnVisibility?: boolean
   /** Prepends a checkbox column for row selection. */
   enableRowSelection?: boolean
+  /** Prepends a chevron column and makes rows clickable to reveal `renderExpandedRow` below them. */
+  enableExpansion?: boolean
+  /** Content rendered in a full-width sub-row beneath an expanded row. Required for expansion to show anything. */
+  renderExpandedRow?: (row: TData) => React.ReactNode
+  /** Gate which rows can expand. Defaults to all rows. */
+  getRowCanExpand?: (row: Row<TData>) => boolean
   /** Stable row identity used by TanStack for selection bookkeeping. Required under manual pagination — without it, selection keys by row index and carries over to the wrong rows on page change. */
   getRowId?: (row: TData) => string
   /** Called on every selection change. Pass `setRowSelection` from the parent when controlling selection externally. */
@@ -157,6 +170,9 @@ export function DataTable<TData, TValue>({
   pageSize = 10,
   enableColumnVisibility = false,
   enableRowSelection = false,
+  enableExpansion = false,
+  renderExpandedRow,
+  getRowCanExpand,
   getRowId,
   onRowSelectionChange,
   isPending,
@@ -184,6 +200,7 @@ export function DataTable<TData, TValue>({
   const [columnVisibility, setColumnVisibility] =
     React.useState<VisibilityState>({})
   const [rowSelection, setRowSelection] = React.useState<RowSelectionState>({})
+  const [expanded, setExpanded] = React.useState<ExpandedState>({})
 
   const resolvedSorting = controlledState?.sorting ?? sorting
   const resolvedPagination = controlledState?.pagination ?? pagination
@@ -220,13 +237,42 @@ export function DataTable<TData, TValue>({
     [],
   )
 
-  const resolvedColumns = React.useMemo(
-    () =>
-      enableRowSelection
-        ? [selectionColumn as ColumnDef<TData, TValue>, ...columns]
-        : columns,
-    [columns, enableRowSelection, selectionColumn],
+  const expanderColumn = React.useMemo<ColumnDef<TData>>(
+    () => ({
+      id: "__expander__",
+      header: () => null,
+      cell: ({ row }) =>
+        row.getCanExpand() ? (
+          <HugeiconsIcon
+            icon={ArrowRight01Icon}
+            size={16}
+            className={cn(
+              "text-muted-foreground transition-transform",
+              row.getIsExpanded() && "rotate-90",
+            )}
+          />
+        ) : null,
+      enableSorting: false,
+      enableHiding: false,
+      meta: { className: "w-8 pr-0" },
+    }),
+    [],
   )
+
+  const resolvedColumns = React.useMemo(() => {
+    const cols = [...columns]
+    if (enableExpansion)
+      cols.unshift(expanderColumn as ColumnDef<TData, TValue>)
+    if (enableRowSelection)
+      cols.unshift(selectionColumn as ColumnDef<TData, TValue>)
+    return cols
+  }, [
+    columns,
+    enableExpansion,
+    enableRowSelection,
+    expanderColumn,
+    selectionColumn,
+  ])
 
   // React Compiler can't memoize TanStack Table's returned functions — known
   // v8 incompatibility. Suppress and accept that DataTable won't be auto-memoized.
@@ -241,6 +287,7 @@ export function DataTable<TData, TValue>({
       globalFilter: resolvedGlobalFilter,
       columnVisibility,
       rowSelection: resolvedRowSelection,
+      expanded,
     },
     globalFilterFn: globalFilterFn ?? "includesString",
     onSortingChange: onSortingChange ?? setSorting,
@@ -248,7 +295,12 @@ export function DataTable<TData, TValue>({
     onPaginationChange: onPaginationChange ?? setPagination,
     onColumnVisibilityChange: setColumnVisibility,
     onRowSelectionChange: onRowSelectionChange ?? setRowSelection,
+    onExpandedChange: setExpanded,
+    ...(enableExpansion && {
+      getRowCanExpand: getRowCanExpand ?? (() => true),
+    }),
     getCoreRowModel: getCoreRowModel(),
+    ...(enableExpansion && { getExpandedRowModel: getExpandedRowModel() }),
     ...(enableSorting &&
       !manualSorting && { getSortedRowModel: getSortedRowModel() }),
     ...(enableFiltering &&
@@ -310,7 +362,7 @@ export function DataTable<TData, TValue>({
         </div>
       )}
 
-      <div className="overflow-hidden rounded-md border">
+      <div className="@container overflow-hidden rounded-md border">
         <Table aria-busy={isPending}>
           <TableHeader>
             {table.getHeaderGroups().map((headerGroup) => (
@@ -350,31 +402,55 @@ export function DataTable<TData, TValue>({
           </TableHeader>
           <TableBody>
             {table.getRowModel().rows.length ? (
-              table.getRowModel().rows.map((row) => (
-                <TableRow
-                  key={row.id}
-                  data-state={row.getIsSelected() ? "selected" : undefined}
-                >
-                  {row.getVisibleCells().map((cell) => (
-                    <TableCell
-                      key={cell.id}
-                      className={cell.column.columnDef.meta?.className}
+              table.getRowModel().rows.map((row) => {
+                const canExpand = enableExpansion && row.getCanExpand()
+                return (
+                  <React.Fragment key={row.id}>
+                    <TableRow
+                      data-state={
+                        row.getIsSelected() ? "selected" : undefined
+                      }
+                      {...(canExpand && {
+                        onClick: row.getToggleExpandedHandler(),
+                        className: "cursor-pointer",
+                      })}
                     >
-                      {flexRender(
-                        cell.column.columnDef.cell,
-                        cell.getContext(),
+                      {row.getVisibleCells().map((cell) => (
+                        <TableCell
+                          key={cell.id}
+                          className={cell.column.columnDef.meta?.className}
+                        >
+                          {flexRender(
+                            cell.column.columnDef.cell,
+                            cell.getContext(),
+                          )}
+                        </TableCell>
+                      ))}
+                    </TableRow>
+                    {enableExpansion &&
+                      row.getIsExpanded() &&
+                      renderExpandedRow && (
+                        <TableRow className="hover:bg-transparent">
+                          <TableCell
+                            colSpan={resolvedColumns.length}
+                            className="bg-muted/30 p-0"
+                          >
+                            <div className="sticky left-0 w-[100cqw] whitespace-normal p-2">
+                              {renderExpandedRow(row.original)}
+                            </div>
+                          </TableCell>
+                        </TableRow>
                       )}
-                    </TableCell>
-                  ))}
-                </TableRow>
-              ))
+                  </React.Fragment>
+                )
+              })
             ) : (
               <TableRow>
                 <TableCell
                   colSpan={resolvedColumns.length}
-                  className="h-24 text-center text-muted-foreground"
+                  className="h-24 text-center"
                 >
-                  No results.
+                  <EmptyState>No results.</EmptyState>
                 </TableCell>
               </TableRow>
             )}
