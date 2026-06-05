@@ -3,7 +3,6 @@ import ExternalLink from "@/components/external-link"
 import DescriptionList, {
   type DescriptionListField,
 } from "@/components/description-list"
-import { Tag } from "@/components/ui"
 
 import type { Company } from "@/models"
 
@@ -23,28 +22,15 @@ export default function CompanyInfo({ company }: { company: Company }) {
     { id: "size", label: "Size", value: company.size },
     { id: "category", label: "Category", value: company.category },
     {
-      id: "stack",
-      label: "Tech Stack",
-      value: (
-        <div className="flex flex-wrap gap-1">
-          {company.stack.map((techStackItem) => (
-            <Tag key={techStackItem} variant="grey" className="">
-              {techStackItem}
-            </Tag>
-          ))}
-        </div>
-      ),
-    },
-    {
       id: "description",
       label: "Description",
-      value: company.description ,
+      value: company.description,
       colSpan: "full",
     },
     {
       id: "valuesNotes",
       label: "Values & Notes",
-      value: company.valuesNotes ,
+      value: company.valuesNotes,
       colSpan: "full",
     },
   ] satisfies DescriptionListField[]

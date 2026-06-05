@@ -19,6 +19,11 @@ const codecs = {
   role: w.textContains({ param: "role", field: "role" }),
   jobBoard: w.textContains({ param: "jobBoard", field: "jobBoard" }),
   listing: w.textContains({ param: "listing", field: "listingUrl" }),
+  remotePolicy: w.textContains({
+    param: "remotePolicy",
+    field: "remotePolicy",
+  }),
+  contract: w.textContains({ param: "contract", field: "contract" }),
   applied: w.dateRange({ param: "applied", field: "appliedAt" }),
   q: w.textSearch({
     param: "q",

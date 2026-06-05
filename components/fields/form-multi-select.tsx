@@ -16,7 +16,8 @@ import {
 
 import { cn } from "@/lib/utils"
 
-import type { FieldOption } from "./types"
+import { optionFor } from "./helpers"
+import { type FieldOption } from "./types"
 
 export default function FormMultiSelect({
   id,
@@ -40,10 +41,8 @@ export default function FormMultiSelect({
   "aria-invalid"?: boolean
 }) {
   const anchor = useComboboxAnchor()
-  const optionFor = (val: string): FieldOption =>
-    options.find((o) => o.value === val) ?? { value: val, label: val }
   const renderValue = (val: string) => {
-    const option = optionFor(val)
+    const option = optionFor(options, val)
     return renderOption ? renderOption(option) : option.label
   }
 
@@ -53,7 +52,7 @@ export default function FormMultiSelect({
       items={options.map((o) => o.value)}
       value={value}
       onValueChange={(next) => onChange?.(next)}
-      itemToStringLabel={(val: string) => optionFor(val).label}
+      itemToStringLabel={(val: string) => optionFor(options, val).label}
       disabled={disabled}
     >
       <ComboboxChips ref={anchor} id={id} aria-invalid={ariaInvalid}>

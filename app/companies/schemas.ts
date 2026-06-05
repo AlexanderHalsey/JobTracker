@@ -6,7 +6,6 @@ export const companyFormSchema = z.object({
   website: z.string().optional(),
   location: z.string().optional(),
   size: z.string().optional(),
-  stack: z.array(z.string()),
   description: z.string().optional(),
   valuesNotes: z.string().optional(),
 })

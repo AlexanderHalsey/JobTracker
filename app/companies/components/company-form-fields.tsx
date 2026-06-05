@@ -41,12 +41,6 @@ export default function CompanyFormFields({
       placeholder: "Enter company size (e.g. 1-10, 11-50, etc.)",
       autoComplete: "off",
     },
-    stack: {
-      type: "tag-input",
-      label: "Tech Stack",
-      placeholder: "Enter company tech stack (comma separated)",
-      autoComplete: "off",
-    },
     description: {
       type: "textarea",
       label: "Description",

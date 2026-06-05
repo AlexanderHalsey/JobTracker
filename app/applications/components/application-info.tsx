@@ -1,4 +1,5 @@
 import ApplicationStatusTag from "../components/application-status-tag"
+import FitTag from "../../components/fit-tag"
 
 import DescriptionList, {
   type DescriptionListField,
@@ -8,6 +9,7 @@ import ExternalLink from "@/components/external-link"
 import NavLink from "@/components/nav-link"
 
 import type { Application } from "@/models"
+import { Tag } from "@/components/ui/tag"
 
 export default function ApplicationInfo({
   application,
@@ -39,7 +41,9 @@ export default function ApplicationInfo({
     {
       id: "listingUrl",
       label: "Listing URL",
-      value: application.listingUrl && <ExternalLink url={application.listingUrl} />,
+      value: application.listingUrl && (
+        <ExternalLink url={application.listingUrl} />
+      ),
     },
     {
       id: "company",
@@ -49,6 +53,49 @@ export default function ApplicationInfo({
           {application.company.name}
         </NavLink>
       ),
+    },
+    {
+      id: "remotePolicy",
+      label: "Remote Policy",
+      value: application.remotePolicy,
+    },
+    {
+      id: "contract",
+      label: "Contract Type",
+      value: application.contract,
+    },
+    {
+      id: "seniority",
+      label: "Seniority Level",
+      value: application.seniority,
+    },
+    {
+      id: "stack",
+      label: "Tech Stack",
+      value: (
+        <div className="flex flex-wrap gap-1">
+          {application.stack.map((techStackItem) => (
+            <Tag key={techStackItem} variant="grey">
+              {techStackItem}
+            </Tag>
+          ))}
+        </div>
+      ),
+    },
+    {
+      id: "salary",
+      label: "Salary",
+      value: application.salary,
+    },
+    {
+      id: "techFit",
+      label: "Tech Fit",
+      value: application.techFit && <FitTag fit={application.techFit} />,
+    },
+    {
+      id: "valuesFit",
+      label: "Values Fit",
+      value: application.valuesFit && <FitTag fit={application.valuesFit} />,
     },
     {
       id: "notes",

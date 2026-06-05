@@ -36,6 +36,13 @@ export type FieldConfig<TValue> =
       autoComplete?: string
     }
   | {
+      type: "select"
+      label: string
+      options: FieldOption[]
+      placeholder?: string
+      renderOption?: (option: FieldOption) => React.ReactNode
+    }
+  | {
       type: "multiselect"
       label: string
       options: FieldOption[]

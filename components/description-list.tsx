@@ -45,7 +45,7 @@ export default function DescriptionList({
           }
         >
           <FieldTitle>{field.label}</FieldTitle>
-          <FieldDescription>{orDash(field.value)}</FieldDescription>
+          <FieldDescription as="div">{orDash(field.value)}</FieldDescription>
         </Field>
       ))}
     </FieldGroup>

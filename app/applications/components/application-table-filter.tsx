@@ -56,6 +56,16 @@ export default function ApplicationTableFilter({
     role: { type: "text", label: "Role", placeholder: "Contains…" },
     jobBoard: { type: "text", label: "Job Board", placeholder: "Contains…" },
     listing: { type: "text", label: "Listing", placeholder: "Contains…" },
+    remotePolicy: {
+      type: "text",
+      label: "Remote Policy",
+      placeholder: "Contains…",
+    },
+    contract: {
+      type: "text",
+      label: "Contract Type",
+      placeholder: "Contains…",
+    },
     applied: { type: "date-range", label: "Applied At" },
   }
 

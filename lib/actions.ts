@@ -104,6 +104,13 @@ async function resolveApplication(data: ApplicationFormData): Promise<{
       appliedAt: validatedData.appliedAt,
       jobBoard: validatedData.jobBoard,
       listingUrl: validatedData.listingUrl,
+      stack: validatedData.stack,
+      remotePolicy: validatedData.remotePolicy,
+      contract: validatedData.contract,
+      seniority: validatedData.seniority,
+      salary: validatedData.salary,
+      techFit: validatedData.techFit,
+      valuesFit: validatedData.valuesFit,
       notes: validatedData.notes,
     },
     companySlug,
@@ -116,7 +123,6 @@ function convertCompanyFormDataToPrisma(
 ): Prisma.CompanyCreateInput {
   return {
     name: data.name,
-    stack: data.stack,
     category: data.category,
     website: data.website,
     location: data.location,

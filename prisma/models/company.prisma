@@ -6,7 +6,6 @@ model Company {
   location    String?
   size        String?
   category    String?
-  stack       String[]
   description String?
   valuesNotes String?
   createdAt   DateTime @default(now())

@@ -8,9 +8,9 @@ model Report {
 }
 
 model ReportEntry {
-  id           String  @id @default(cuid())
+  id           String   @id @default(cuid())
   reportId     String
-  report       Report  @relation(fields: [reportId], references: [id], onDelete: Cascade)
+  report       Report   @relation(fields: [reportId], references: [id], onDelete: Cascade)
   company      String
   role         String
   location     String?
@@ -21,16 +21,16 @@ model ReportEntry {
   website      String?
   size         String?
   category     String?
-  stack        String?
+  stack        String[] @default([])
   description  String?
   seniority    String?
   salary       String?
-  techFit      String?
-  valuesFit    String?
+  techFit      Fit?
+  valuesFit    Fit?
   valuesNotes  String?
   notes        String?
-  standout     Boolean @default(false)
-  applied      Boolean @default(false)
+  standout     Boolean  @default(false)
+  applied      Boolean  @default(false)
 
   @@unique([reportId, company, role])
 }

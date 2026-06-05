@@ -77,9 +77,7 @@ export default function CompanyCombobox({
   const onDialogOpenChange = (open: boolean) => {
     setIsDialogOpen(open)
     if (open)
-      newCompanyForm.reset(
-        value?.type === "new" ? value : { name: inputValue, stack: [] },
-      )
+      newCompanyForm.reset(value?.type === "new" ? value : { name: inputValue })
   }
 
   const onDialogSubmit = (data: CompanyFormData) => {

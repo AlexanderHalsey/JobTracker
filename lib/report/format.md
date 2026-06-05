@@ -17,11 +17,11 @@ entries:
     remote_policy: <string>  # optional — e.g. "Hybrid", "Remote", "On-site"
     contract: <string>    # optional — e.g. "Permanent", "Contract"
     listing_url: <string> # optional — direct URL to the job listing
-    jobBoard: <string>       # optional — host platform the listing lives on, derived from
+    job_board: <string>       # optional — host platform the listing lives on, derived from
     website: <string>        # optional — company website
     size: <string>           # optional — company size/scale
     category: <string>       # optional — sector/what the company does
-    stack: <string>          # optional — tech stack / key requirements as posted
+    stack: [<string>, ...]   # optional — tech stack / key requirements as posted
     description: <string>    # optional — 1–3 sentence summary of the role and day-to-day
     seniority: <string>      # optional — e.g. "junior", "mid", "senior"
     salary: <string>         # optional — as posted, e.g. "€31–36k + 13th month"

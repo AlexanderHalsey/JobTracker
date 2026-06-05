@@ -1,6 +1,7 @@
 import FormInput from "./form-input"
 import FormTextarea from "./form-textarea"
 import FormTagInput from "./form-tag-input"
+import FormSelect from "./form-select"
 import FormMultiSelect from "./form-multi-select"
 import FormDateRange from "./form-date-range"
 
@@ -39,6 +40,15 @@ export function renderControl(
           {...props}
           placeholder={config.placeholder}
           autoComplete={config.autoComplete}
+        />
+      )
+    case "select":
+      return (
+        <FormSelect
+          {...props}
+          options={config.options}
+          placeholder={config.placeholder}
+          renderOption={config.renderOption}
         />
       )
     case "multiselect":

@@ -2,6 +2,8 @@ import matter from "gray-matter"
 import { z } from "zod"
 import { shallowSnakeToCamel } from "../text-helpers"
 
+import { FIT } from "@/models"
+
 export const reportEntryDataSchema = z
   .object({
     company: z.string(),
@@ -10,16 +12,16 @@ export const reportEntryDataSchema = z
     remote_policy: z.string().optional(),
     contract: z.string().optional(),
     listing_url: z.string().optional(),
-    jobBoard: z.string().optional(),
+    job_board: z.string().optional(),
     website: z.string().optional(),
     size: z.string().optional(),
     category: z.string().optional(),
-    stack: z.string().optional(),
+    stack: z.array(z.string()).default([]),
     description: z.string().optional(),
     seniority: z.string().optional(),
     salary: z.string().optional(),
-    tech_fit: z.string().optional(),
-    values_fit: z.string().optional(),
+    tech_fit: z.enum(FIT).optional(),
+    values_fit: z.enum(FIT).optional(),
     values_notes: z.string().optional(),
     notes: z.string().optional(),
     standout: z.boolean().optional(),

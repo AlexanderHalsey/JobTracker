@@ -15,22 +15,23 @@ import CompanyCombobox from "@/app/companies/components/company-combobox"
 import { toast } from "sonner"
 
 import ApplicationStatusTag, { STATUS_OPTIONS } from "./application-status-tag"
+import FitTag, { FIT_OPTIONS } from "../../components/fit-tag"
 
 import DynamicFormFields, {
   type FormFieldsConfig,
 } from "@/components/fields/dynamic-form-fields"
 
-import {
-  DatePicker,
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui"
+import { DatePicker } from "@/components/ui"
 
 import type { ApplicationFormData, ApplicationFormDraft } from "../types"
-import type { Application, ApplicationStatus, Company } from "@/models"
+import {
+  APPLICATION_STATUSES,
+  FIT,
+  type Application,
+  type ApplicationStatus,
+  type Company,
+  type Fit,
+} from "@/models"
 
 export default function ApplicationForm({
   formId,
@@ -58,8 +59,13 @@ export default function ApplicationForm({
           notes: application.notes,
           company: { type: "existing", slug: application.company.slug },
         }
-      : { status: "pending", appliedAt: new Date() },
+      : { status: "pending", appliedAt: new Date(), stack: [] },
   })
+
+  const fitOptions = FIT.map((fit) => ({ value: fit, label: FIT_OPTIONS[fit].label }))
+  const renderFitOption = (option: { value: string }) => (
+    <FitTag fit={option.value as Fit} />
+  )
 
   const applicationFormFields: FormFieldsConfig<ApplicationFormDraft> = {
     role: {
@@ -96,31 +102,57 @@ export default function ApplicationForm({
       autoComplete: "off",
     },
     status: {
-      type: "custom",
+      type: "select",
       label: "Status",
-      render: (props) => (
-        <Select
-          value={props.value}
-          onValueChange={(v) => props.onChange(v as ApplicationStatus)}
-        >
-          <SelectTrigger
-            id={props.id}
-            aria-invalid={props["aria-invalid"]}
-            disabled={props.disabled}
-            ref={props.ref}
-            onBlur={props.onBlur}
-          >
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            {Object.keys(STATUS_OPTIONS).map((key) => (
-              <SelectItem key={key} value={key}>
-                <ApplicationStatusTag status={key as ApplicationStatus} />
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
+      options: APPLICATION_STATUSES.map((key) => ({
+        value: key,
+        label: STATUS_OPTIONS[key].label,
+      })),
+      renderOption: (option) => (
+        <ApplicationStatusTag status={option.value as ApplicationStatus} />
       ),
+    },
+    remotePolicy: {
+      type: "text",
+      label: "Remote Policy",
+      placeholder: "Enter remote policy (e.g. Remote, Hybrid, On-site)",
+      autoComplete: "off",
+    },
+    contract: {
+      type: "text",
+      label: "Contract Type",
+      placeholder: "Enter contract type (e.g. Full-time, Part-time, Contract)",
+      autoComplete: "off",
+    },
+    seniority: {
+      type: "text",
+      label: "Seniority Level",
+      placeholder: "Enter seniority level (e.g. Junior, Mid, Senior)",
+      autoComplete: "off",
+    },
+    stack: {
+      type: "tag-input",
+      label: "Tech Stack",
+      placeholder: "Enter company tech stack (comma separated)",
+      autoComplete: "off",
+    },
+    salary: {
+      type: "text",
+      label: "Salary",
+      placeholder: "Enter salary (e.g. $70k-$90k)",
+      autoComplete: "off",
+    },
+    techFit: {
+      type: "select",
+      label: "Tech Fit",
+      options: fitOptions,
+      renderOption: renderFitOption,
+    },
+    valuesFit: {
+      type: "select",
+      label: "Values Fit",
+      options: fitOptions,
+      renderOption: renderFitOption,
     },
     appliedAt: {
       type: "custom",

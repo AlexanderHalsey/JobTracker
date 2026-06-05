@@ -18,7 +18,7 @@ export function convertNullsToUndefined<T>(
   }
 
   // object check based on: https://stackoverflow.com/a/51458052/6489012
-  if (obj.constructor.name === "Object") {
+  if (obj.constructor.name === "Object" || Array.isArray(obj)) {
     for (const key in obj) {
       obj[key] = convertNullsToUndefined(obj[key]) as (T & {})[Extract<
         keyof (T & {}),
