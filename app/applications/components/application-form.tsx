@@ -62,7 +62,10 @@ export default function ApplicationForm({
       : { status: "pending", appliedAt: new Date(), stack: [] },
   })
 
-  const fitOptions = FIT.map((fit) => ({ value: fit, label: FIT_OPTIONS[fit].label }))
+  const fitOptions = FIT.map((fit) => ({
+    value: fit,
+    label: FIT_OPTIONS[fit].label,
+  }))
   const renderFitOption = (option: { value: string }) => (
     <FitTag fit={option.value as Fit} />
   )
@@ -73,10 +76,12 @@ export default function ApplicationForm({
       label: "Role",
       placeholder: "Enter job title or role",
       autoComplete: "off",
+      required: true,
     },
     company: {
       type: "custom",
       label: "Company",
+      required: true,
       render: (props) => (
         <CompanyCombobox
           companies={companies}
@@ -86,6 +91,31 @@ export default function ApplicationForm({
           onChange={props.onChange}
           disabled={props.disabled}
           aria-invalid={props["aria-invalid"]}
+        />
+      ),
+    },
+    status: {
+      type: "select",
+      label: "Status",
+      required: true,
+      options: APPLICATION_STATUSES.map((key) => ({
+        value: key,
+        label: STATUS_OPTIONS[key].label,
+      })),
+      renderOption: (option) => (
+        <ApplicationStatusTag status={option.value as ApplicationStatus} />
+      ),
+    },
+    appliedAt: {
+      type: "custom",
+      label: "Applied At",
+      required: true,
+      render: (props) => (
+        <DatePicker
+          value={props.value}
+          onChange={props.onChange}
+          aria-invalid={props["aria-invalid"]}
+          disabled={(date) => Boolean(props.disabled) || date > new Date()}
         />
       ),
     },
@@ -100,17 +130,6 @@ export default function ApplicationForm({
       label: "Job Board",
       placeholder: "Enter job board",
       autoComplete: "off",
-    },
-    status: {
-      type: "select",
-      label: "Status",
-      options: APPLICATION_STATUSES.map((key) => ({
-        value: key,
-        label: STATUS_OPTIONS[key].label,
-      })),
-      renderOption: (option) => (
-        <ApplicationStatusTag status={option.value as ApplicationStatus} />
-      ),
     },
     remotePolicy: {
       type: "text",
@@ -153,18 +172,6 @@ export default function ApplicationForm({
       label: "Values Fit",
       options: fitOptions,
       renderOption: renderFitOption,
-    },
-    appliedAt: {
-      type: "custom",
-      label: "Applied At",
-      render: (props) => (
-        <DatePicker
-          value={props.value}
-          onChange={props.onChange}
-          aria-invalid={props["aria-invalid"]}
-          disabled={(date) => Boolean(props.disabled) || date > new Date()}
-        />
-      ),
     },
     notes: {
       type: "textarea",

@@ -3,14 +3,16 @@ import { z } from "zod"
 import { makeLineBuffer, type LineBuffer } from "@/lib/streams"
 import { reportDataSchema } from "./report/parser"
 
+import type { ActionName } from "@/models"
+
 // ── Types ─────────────────────────────────────────────────────────────────────
 
-export const actionRunnerResultSchema = z.discriminatedUnion("type", [
+export const actionRunnerResultSchema = z.discriminatedUnion("name", [
   z.object({
-    type: z.literal("search"),
+    name: z.literal("search"),
     report: reportDataSchema,
   }),
-])
+]) satisfies z.ZodType<{ name: ActionName } & Record<string, unknown>>
 
 export type ActionRunnerResult = z.infer<typeof actionRunnerResultSchema>
 
@@ -166,8 +168,8 @@ export function encodeActionStream({
     errorMessage?: string,
   ): Promise<void> {
     if (finished) return
-    stdout.flush()
-    stderr.flush()
+    await stdout.flush()
+    await stderr.flush()
     finished = true
     await result?.settle()
     exitCode ??= -1

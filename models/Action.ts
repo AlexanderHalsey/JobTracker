@@ -4,5 +4,10 @@ import type { RecursivelyReplaceNullWithUndefined } from "@/lib/prisma/nulls"
 import type { Prettify } from "@/types"
 
 export type Action = Prettify<
-  RecursivelyReplaceNullWithUndefined<Prisma.ActionGetPayload<Record<never, never>>>
+  RecursivelyReplaceNullWithUndefined<
+    Prisma.ActionGetPayload<Record<never, never>>
+  >
 >
+
+export const ACTION_NAMES = ["search"] as const
+export type ActionName = (typeof ACTION_NAMES)[number]

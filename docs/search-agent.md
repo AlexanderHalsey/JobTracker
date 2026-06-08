@@ -9,7 +9,7 @@ A search agent is a Claude instance that runs a job search pipeline and emits a 
 The agent's final line of output must be:
 
 ```
-__RESULT__{"type":"search","report":{...}}
+__RESULT__{"name":"search","report":{...}}
 ```
 
 Nothing after it. The action runner reads stdout line by line, intercepts the sentinel, and saves the result. The rest of the output streams to the UI as normal.
@@ -64,7 +64,7 @@ gap flagged, not silently dropped.
 
 Your final line must be:
 
-__RESULT__{"type":"search","report":{"date":"...","listings_found":N,"entries":[...]}}
+__RESULT__{"name":"search","report":{"date":"...","listings_found":N,"entries":[...]}}
 
 One line, no line break inside the JSON, nothing after it.
 ```

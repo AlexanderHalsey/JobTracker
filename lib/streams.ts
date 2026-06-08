@@ -4,17 +4,17 @@
 export function makeLineBuffer(onLine: (line: string) => Promise<void>) {
   let buf = ""
   return {
-    handle(chunk: Buffer) {
+    async handle(chunk: Buffer) {
       buf += chunk.toString()
       const lines = buf.split("\n")
       buf = lines.pop() ?? ""
       for (const line of lines) {
-        onLine(line)
+        await onLine(line)
       }
     },
-    flush() {
+    async flush() {
       if (buf) {
-        onLine(buf)
+        await onLine(buf)
         buf = ""
       }
     },

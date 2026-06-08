@@ -41,7 +41,14 @@ export default function DynamicFormFields<
                 className={fieldState.error ? "mb-0" : "mb-7"}
               >
                 <FieldLabel htmlFor={field.name}>
-                  {formFields[key].label}
+                  <span>
+                    {formFields[key].label}
+                    {formFields[key].required && (
+                      <span aria-hidden className="text-destructive ml-1">
+                        *
+                      </span>
+                    )}
+                  </span>
                 </FieldLabel>
                 {renderControl(formFields[key], {
                   id: field.name,

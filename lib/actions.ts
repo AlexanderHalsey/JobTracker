@@ -13,11 +13,13 @@ import {
 
 import { companyFormSchema, type CompanyFormData } from "@/app/companies"
 
+import { actionFormSchema, type ActionFormData } from "@/app/settings"
+
 import { saveReport } from "@/lib/report/save"
 
 import type { ReportData } from "./report/parser"
 
-import type { ApplicationStatus } from "@/models"
+import type { ActionName, ApplicationStatus } from "@/models"
 import type { Prisma } from "@/prisma/generated/prisma/client"
 
 export const updateApplicationStatus = withResult(
@@ -233,6 +235,18 @@ export const deleteCompany = withResult(async (slug: string) => {
   updateTag("companies")
   updateTag(`company:${slug}`)
 })
+
+export const setAction = withResult(
+  async (name: ActionName, data: ActionFormData) => {
+    const { command, description } = actionFormSchema.parse(data)
+    await prisma.action.upsert({
+      where: { name },
+      create: { name, command, description },
+      update: { command, description: description ?? null },
+    })
+    updateTag("actions")
+  },
+)
 
 export const addReport = withResult(async (report: ReportData) => {
   await saveReport(report)

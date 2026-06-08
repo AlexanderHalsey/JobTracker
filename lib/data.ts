@@ -6,6 +6,7 @@ import { convertNullsToUndefined } from "./prisma/nulls"
 
 import type {
   Action,
+  ActionName,
   Application,
   ApplicationListItem,
   Company,
@@ -102,7 +103,7 @@ export async function getCompanyBySlug(
   )
 }
 
-export async function getAction(name: string): Promise<Action | undefined> {
+export async function getAction(name: ActionName): Promise<Action | undefined> {
   "use cache"
   cacheTag("actions")
   cacheLife("max")

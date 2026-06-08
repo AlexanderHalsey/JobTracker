@@ -21,19 +21,21 @@ export type FieldControlProps<TValue> = {
 
 export type FieldOption = { value: string; label: string }
 
-export type FieldConfig<TValue> =
-  | { type: "text"; label: string; placeholder?: string; autoComplete?: string }
+export type FieldConfig<TValue> = { required?: boolean } & (
+  | { type: "text"; label: string; placeholder?: string; autoComplete?: string; className?: string }
   | {
       type: "textarea"
       label: string
       placeholder?: string
       autoComplete?: string
+      className?: string
     }
   | {
       type: "tag-input"
       label: string
       placeholder?: string
       autoComplete?: string
+      className?: string
     }
   | {
       type: "select"
@@ -55,6 +57,7 @@ export type FieldConfig<TValue> =
       label: string
       render: (props: FieldControlProps<TValue>) => React.ReactNode
     }
+)
 
 export type FieldsConfig<TValues extends Record<PropertyKey, unknown>> = {
   [K in keyof TValues & string]: FieldConfig<TValues[K]>

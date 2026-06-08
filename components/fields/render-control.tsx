@@ -24,6 +24,7 @@ export function renderControl(
           {...props}
           placeholder={config.placeholder}
           autoComplete={config.autoComplete}
+          className={config.className}
         />
       )
     case "textarea":
@@ -32,6 +33,7 @@ export function renderControl(
           {...props}
           placeholder={config.placeholder}
           autoComplete={config.autoComplete}
+          className={config.className}
         />
       )
     case "tag-input":
@@ -40,6 +42,7 @@ export function renderControl(
           {...props}
           placeholder={config.placeholder}
           autoComplete={config.autoComplete}
+          className={config.className}
         />
       )
     case "select":

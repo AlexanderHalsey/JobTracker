@@ -16,6 +16,7 @@ export default function CompanyFormFields({
       label: "Name",
       placeholder: "Enter company name",
       autoComplete: "off",
+      required: true,
     },
     category: {
       type: "text",
