@@ -1,6 +1,6 @@
 "use server"
 
-import { updateTag } from "next/cache"
+import { refresh, updateTag } from "next/cache"
 import prisma from "./prisma/client"
 
 import { ActionError, withResult } from "./actions-result"
@@ -12,6 +12,8 @@ import {
 } from "@/app/applications"
 
 import { companyFormSchema, type CompanyFormData } from "@/app/companies"
+
+import { saveReport } from "@/lib/report/save"
 
 import type { ReportData } from "./report/parser"
 
@@ -233,38 +235,76 @@ export const deleteCompany = withResult(async (slug: string) => {
 })
 
 export const addReport = withResult(async (report: ReportData) => {
-  await prisma.report.create({
-    data: {
-      date: report.date,
-      narrative: report.narrative,
-      listingsFound: report.listingsFound,
-      entries: {
-        createMany: {
-          data: report.entries.map((entry) => ({
-            company: entry.company,
-            role: entry.role,
-            location: entry.location,
-            remotePolicy: entry.remotePolicy,
-            contract: entry.contract,
-            listingUrl: entry.listingUrl,
-            jobBoard: entry.jobBoard,
-            website: entry.website,
-            size: entry.size,
-            category: entry.category,
-            stack: entry.stack,
-            description: entry.description,
-            seniority: entry.seniority,
-            salary: entry.salary,
-            techFit: entry.techFit,
-            valuesFit: entry.valuesFit,
-            valuesNotes: entry.valuesNotes,
-            notes: entry.notes,
-            standout: entry.standout,
-          })),
-        },
+  await saveReport(report)
+  updateTag("reports")
+})
+
+export async function refreshReports() {
+  updateTag("reports")
+  refresh()
+}
+
+export const applyReportEntry = withResult(async (entryId: string) => {
+  const { reportId, companySlug } = await prisma.$transaction(async (tx) => {
+    const entry = await tx.reportEntry.findUniqueOrThrow({
+      where: { id: entryId },
+    })
+
+    if (entry.applied) {
+      throw new ActionError(
+        "ALREADY_APPLIED",
+        "This entry has already been applied, no need to apply again",
+      )
+    }
+
+    const companySlug = nameToSlug(entry.company)
+
+    await tx.company.upsert({
+      where: { slug: companySlug },
+      create: {
+        name: entry.company,
+        slug: companySlug,
+        website: entry.website,
+        size: entry.size,
+        location: entry.location,
+        category: entry.category,
+        description: entry.description,
+        valuesNotes: entry.valuesNotes,
       },
-    },
+      // DB is canonical source of truth for company data, so we don't update it with report entry data on re-apply
+      update: {},
+    })
+
+    await tx.application.create({
+      data: {
+        role: entry.role,
+        company: { connect: { slug: companySlug } },
+        status: "pending",
+        appliedAt: new Date(),
+        remotePolicy: entry.remotePolicy,
+        contract: entry.contract,
+        seniority: entry.seniority,
+        salary: entry.salary,
+        techFit: entry.techFit,
+        valuesFit: entry.valuesFit,
+        stack: entry.stack,
+        jobBoard: entry.jobBoard,
+        listingUrl: entry.listingUrl,
+        notes: entry.notes,
+      },
+    })
+
+    await tx.reportEntry.update({
+      where: { id: entryId },
+      data: { applied: true },
+    })
+
+    return { reportId: entry.reportId, companySlug }
   })
 
+  updateTag(`report:${reportId}`)
   updateTag("reports")
+  updateTag("companies")
+  updateTag(`company:${companySlug}`)
+  updateTag("followup-count")
 })

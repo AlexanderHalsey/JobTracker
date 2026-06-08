@@ -6,20 +6,21 @@ import { toast } from "sonner"
 
 import {
   decodeActionStream,
-  type ActionRunnerResult,
   type ActionStreamState,
   type ActionStreamStatus,
+  type ExitCodePayload,
 } from "@/lib/action-runner"
 
 type UseActionStreamReturn = ActionStreamState & {
   run: () => void
   abort: () => void
+  resultSaved: boolean
 }
 
 export function useActionStream(actionName: string): UseActionStreamReturn {
   const [lines, setLines] = useState<string[]>([])
   const [status, setStatus] = useState<ActionStreamStatus>("idle")
-  const [result, setResult] = useState<ActionRunnerResult>()
+  const [resultSaved, setResultSaved] = useState(false)
   const [exitCode, setExitCode] = useState<number>()
   const [errorMessage, setErrorMessage] = useState<string>()
 
@@ -35,7 +36,7 @@ export function useActionStream(actionName: string): UseActionStreamReturn {
 
     setLines([])
     setStatus("running")
-    setResult(undefined)
+    setResultSaved(false)
     setExitCode(undefined)
     setErrorMessage(undefined)
 
@@ -57,18 +58,21 @@ export function useActionStream(actionName: string): UseActionStreamReturn {
           return
         }
 
+        const handleTerminal = ({
+          resultSaved,
+          exitCode,
+          errorMessage,
+        }: ExitCodePayload) => {
+          setExitCode(exitCode)
+          if (resultSaved) setResultSaved(true)
+          if (errorMessage) setErrorMessage(errorMessage)
+          setStatus(exitCode === 0 && !errorMessage ? "done" : "error")
+        }
+
         await decodeActionStream(response.body, {
           message: (line) => setLines((prev) => [...prev, line]),
-          result: (r) => setResult(r),
-          done: ({ exitCode }) => {
-            setExitCode(exitCode)
-            setStatus("done")
-          },
-          error: ({ exitCode, errorMessage }) => {
-            setExitCode(exitCode)
-            setErrorMessage(errorMessage)
-            setStatus("error")
-          },
+          done: handleTerminal,
+          error: handleTerminal,
         })
       } catch (err) {
         if (!(err instanceof DOMException && err.name === "AbortError")) {
@@ -86,5 +90,5 @@ export function useActionStream(actionName: string): UseActionStreamReturn {
     }
   }, [])
 
-  return { lines, status, result, exitCode, errorMessage, run, abort }
+  return { lines, status, resultSaved, exitCode, errorMessage, run, abort }
 }

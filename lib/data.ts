@@ -9,6 +9,7 @@ import type {
   Application,
   ApplicationListItem,
   Company,
+  ReportListItem,
 } from "@/models"
 import type { Prisma } from "@generated/prisma/client"
 
@@ -108,4 +109,27 @@ export async function getAction(name: string): Promise<Action | undefined> {
   return convertNullsToUndefined(
     await prisma.action.findUnique({ where: { name } }),
   )
+}
+
+export async function getReports(): Promise<ReportListItem[]> {
+  "use cache"
+  cacheTag("reports")
+  cacheLife("max")
+  return (
+    await prisma.report.findMany({
+      orderBy: { createdAt: "desc" },
+      include: { _count: { select: { entries: true } } },
+    })
+  ).map(convertNullsToUndefined)
+}
+
+export async function getReportById(id: string) {
+  "use cache"
+  cacheTag(`report:${id}`)
+  cacheLife("max")
+  const report = await prisma.report.findUnique({
+    where: { id },
+    include: { entries: { orderBy: { company: "asc" } } },
+  })
+  return report ? convertNullsToUndefined(report) : undefined
 }

@@ -2,6 +2,7 @@ import { spawn } from "child_process"
 
 import { getAction } from "@/lib/data"
 import { encodeActionStream } from "@/lib/action-runner"
+import { saveReport } from "@/lib/report/save"
 
 import type { NextRequest } from "next/server"
 
@@ -16,7 +17,13 @@ export async function POST(
     return Response.json({ error: "Action not found" }, { status: 404 })
   }
 
-  const { stream, stdout, stderr, finish } = encodeActionStream()
+  const { stream, stdout, stderr, finish } = encodeActionStream({
+    onResult: async (result) => {
+      if (result.type === "search") {
+        await saveReport(result.report)
+      }
+    },
+  })
 
   const child = spawn("sh", ["-c", action.command], { detached: true })
 
@@ -25,8 +32,8 @@ export async function POST(
   child.stdout.on("data", stdout.handle)
   child.stderr.on("data", stderr.handle)
 
-  child.on("close", (code) => finish(code))
-  child.on("error", (err) => finish(-1, err.message))
+  child.on("close", (code) => void finish(code).catch((e) => console.error("[action-runner] finish error:", e)))
+  child.on("error", (err) => void finish(-1, err.message).catch((e) => console.error("[action-runner] finish error:", e)))
 
   req.signal.addEventListener("abort", () => {
     if (child.pid !== undefined) {

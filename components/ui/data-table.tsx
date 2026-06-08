@@ -433,7 +433,7 @@ export function DataTable<TData, TValue>({
                         <TableRow className="hover:bg-transparent">
                           <TableCell
                             colSpan={resolvedColumns.length}
-                            className="bg-muted/30 p-0"
+                            className="bg-muted/60 p-0"
                           >
                             <div className="sticky left-0 w-[100cqw] whitespace-normal p-2">
                               {renderExpandedRow(row.original)}

@@ -4,5 +4,9 @@ import type { RecursivelyReplaceNullWithUndefined } from "@/lib/prisma/nulls"
 import type { Prettify } from "@/types"
 
 export type ReportListItem = Prettify<
-  RecursivelyReplaceNullWithUndefined<Prisma.ReportGetPayload<null>>
+  RecursivelyReplaceNullWithUndefined<
+    Prisma.ReportGetPayload<{
+      include: { _count: { select: { entries: true } } }
+    }>
+  >
 >

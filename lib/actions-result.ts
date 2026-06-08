@@ -10,6 +10,7 @@ export type ActionErrorCode =
   | "INVALID_ID"
   | "COMPANY_EXISTS"
   | "HAS_APPLICATIONS"
+  | "ALREADY_APPLIED"
 
 export class ActionError extends Error {
   constructor(

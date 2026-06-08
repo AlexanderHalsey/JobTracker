@@ -1,18 +1,26 @@
-import { getAction } from "@/lib/data"
+import { Suspense } from "react"
+
+import { getAction, getReports } from "@/lib/data"
+
 import LayoutPage from "@/components/layout-page"
-import { SearchRunner } from "./components/search-runner"
+import EmptyState from "@/components/empty-state"
+import SearchRunner from "./components/search-runner"
+import ReportList from "./components/report-list"
 
 export default async function Page() {
   const action = await getAction("search")
+  const reports = action ? await getReports() : []
 
   return (
-    <LayoutPage title="Search">
+    <LayoutPage title="Search" actions={action ? <SearchRunner /> : undefined}>
       {action ? (
-        <SearchRunner />
+        <Suspense>
+          <ReportList reports={reports} />
+        </Suspense>
       ) : (
-        <p className="text-muted-foreground">
+        <EmptyState>
           No search action configured. Add one in Settings.
-        </p>
+        </EmptyState>
       )}
     </LayoutPage>
   )

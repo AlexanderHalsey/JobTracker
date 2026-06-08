@@ -1,7 +1,7 @@
 /**
  * Chunks may straddle line boundaries; call flush() when the stream closes to drain any trailing fragment.
  */
-export function makeLineBuffer(onLine: (line: string) => void) {
+export function makeLineBuffer(onLine: (line: string) => Promise<void>) {
   let buf = ""
   return {
     handle(chunk: Buffer) {
