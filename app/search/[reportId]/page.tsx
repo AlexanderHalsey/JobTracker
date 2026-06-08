@@ -1,3 +1,4 @@
+import { Suspense } from "react"
 import { notFound } from "next/navigation"
 
 import { displayDate } from "@/lib/date-helpers"
@@ -7,11 +8,7 @@ import LayoutPage from "@/components/layout-page"
 import Markdown from "@/components/markdown"
 import ReportEntries from "../components/report-entries"
 
-export default async function Page({
-  params,
-}: {
-  params: Promise<{ reportId: string }>
-}) {
+async function Content({ params }: { params: Promise<{ reportId: string }> }) {
   const { reportId } = await params
   const report = await getReportById(reportId)
 
@@ -21,10 +18,24 @@ export default async function Page({
     <LayoutPage
       title={`${displayDate(report.date)} - ${report.listingsFound} listings found - ${report.entries.length} shortlisted`}
     >
-      <ReportEntries entries={report.entries} />
+      <Suspense>
+        <ReportEntries entries={report.entries} />
+      </Suspense>
       {report.narrative && (
         <Markdown className="mt-6">{report.narrative}</Markdown>
       )}
     </LayoutPage>
+  )
+}
+
+export default function Page({
+  params,
+}: {
+  params: Promise<{ reportId: string }>
+}) {
+  return (
+    <Suspense>
+      <Content params={params} />
+    </Suspense>
   )
 }
