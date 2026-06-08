@@ -9,14 +9,14 @@ import { deleteCompany } from "@/lib/actions"
 import { unwrap } from "@/lib/unwrap"
 
 import { usePendingActions } from "@/app/providers"
-
-import { ConfirmDialog } from "@/components/confirm-dialog"
+import { useConfirmDialog } from "@/components/confirm-dialog"
 import { Button } from "@/components/ui/button"
 
 import type { Company } from "@/models"
 
 export default function DeleteCompanyButton({ company }: { company: Company }) {
   const { schedule } = usePendingActions()
+  const { confirm } = useConfirmDialog()
   const router = useRouter()
 
   const applicationCount = company.applications.length
@@ -30,29 +30,34 @@ export default function DeleteCompanyButton({ company }: { company: Company }) {
   }, [company.slug, schedule, router])
 
   return (
-    <ConfirmDialog
-      trigger={<Button variant="destructive">Delete</Button>}
-      action={onDelete}
-      title="Delete company?"
-      description={
-        applicationCount > 0 ? (
-          <>
-            {company.name} still has {applicationCount} application
-            {applicationCount === 1 ? "" : "s"}. Delete them first.{" "}
-            <Link
-              href={`/applications?company=${company.slug}`}
-              className="text-primary underline-offset-4 hover:underline"
-            >
-              Manage applications
-            </Link>
-          </>
-        ) : (
-          `This permanently deletes ${company.name}. This action cannot be undone.`
-        )
+    <Button
+      variant="destructive"
+      onClick={() =>
+        confirm({
+          title: "Delete company?",
+          description:
+            applicationCount > 0 ? (
+              <>
+                {company.name} still has {applicationCount} application
+                {applicationCount === 1 ? "" : "s"}. Delete them first.{" "}
+                <Link
+                  href={`/applications?company=${company.slug}`}
+                  className="text-primary underline-offset-4 hover:underline"
+                >
+                  Manage applications
+                </Link>
+              </>
+            ) : (
+              `This permanently deletes ${company.name}. This action cannot be undone.`
+            ),
+          confirmDisabled: applicationCount > 0,
+          confirmLabel: "Delete",
+          confirmVariant: "destructive",
+          action: onDelete,
+        })
       }
-      confirmDisabled={applicationCount > 0}
-      confirmLabel="Delete"
-      confirmVariant="destructive"
-    />
+    >
+      Delete
+    </Button>
   )
 }

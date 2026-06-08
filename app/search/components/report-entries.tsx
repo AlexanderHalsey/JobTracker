@@ -10,7 +10,7 @@ import { orDash } from "@/lib/text-helpers"
 
 import { DataTable, DropdownMenuItem } from "@/components/ui"
 import EmptyState from "@/components/empty-state"
-import { ConfirmDialog } from "@/components/confirm-dialog"
+import { useConfirmDialog } from "@/components/confirm-dialog"
 import { RowActionsMenu } from "@/components/row-actions-menu"
 import DescriptionList, {
   type DescriptionListField,
@@ -73,6 +73,7 @@ function EntryDetails({ entry }: { entry: ReportEntry }) {
 
 export default function ReportEntries({ entries }: { entries: ReportEntry[] }) {
   const router = useRouter()
+  const { confirm } = useConfirmDialog()
 
   const applyEntry = useCallback(
     async (entryId: string) => {
@@ -184,15 +185,19 @@ export default function ReportEntries({ entries }: { entries: ReportEntry[] }) {
                     }
                   : {
                       node: (
-                        <ConfirmDialog
-                          trigger={
-                            <DropdownMenuItem>Mark as applied</DropdownMenuItem>
+                        <DropdownMenuItem
+                          onSelect={() =>
+                            confirm({
+                              title: "Create application?",
+                              description:
+                                "This will create a Company and Application entry using the details from this report entry. The entry will be marked as applied.",
+                              action: () => applyEntry(row.original.id),
+                              confirmLabel: "Apply",
+                            })
                           }
-                          action={() => applyEntry(row.original.id)}
-                          title="Create application?"
-                          description="This will create a Company and Application entry using the details from this report entry. The entry will be marked as applied."
-                          confirmLabel="Apply"
-                        />
+                        >
+                          Mark as applied
+                        </DropdownMenuItem>
                       ),
                     },
               ]}
@@ -201,7 +206,7 @@ export default function ReportEntries({ entries }: { entries: ReportEntry[] }) {
         ),
       },
     ],
-    [applyEntry],
+    [applyEntry, confirm],
   )
 
   if (entries.length === 0) {

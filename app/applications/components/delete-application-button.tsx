@@ -7,7 +7,7 @@ import { useRouter } from "next/navigation"
 import { deleteApplication } from "@/lib/actions"
 import { unwrap } from "@/lib/unwrap"
 import { usePendingActions } from "@/app/providers"
-import { ConfirmDialog } from "@/components/confirm-dialog"
+import { useConfirmDialog } from "@/components/confirm-dialog"
 import { Button, DropdownMenuItem } from "@/components/ui"
 
 const CONFIRM_PROPS = {
@@ -38,29 +38,28 @@ export default function DeleteApplicationButton({
   id: string
   redirectTo?: string
 } & React.ComponentProps<typeof Button>) {
+  const { confirm } = useConfirmDialog()
   const onDelete = useDeleteApplication(id, redirectTo)
   return (
-    <ConfirmDialog
-      trigger={
-        <Button variant="destructive" {...buttonProps}>
-          Delete
-        </Button>
-      }
-      action={onDelete}
-      {...CONFIRM_PROPS}
-    />
+    <Button
+      variant="destructive"
+      onClick={() => confirm({ ...CONFIRM_PROPS, action: onDelete })}
+      {...buttonProps}
+    >
+      Delete
+    </Button>
   )
 }
 
 export function DeleteApplicationMenuItem({ id }: { id: string }) {
+  const { confirm } = useConfirmDialog()
   const onDelete = useDeleteApplication(id)
   return (
-    <ConfirmDialog
-      trigger={
-        <DropdownMenuItem variant="destructive">Delete</DropdownMenuItem>
-      }
-      action={onDelete}
-      {...CONFIRM_PROPS}
-    />
+    <DropdownMenuItem
+      variant="destructive"
+      onSelect={() => confirm({ ...CONFIRM_PROPS, action: onDelete })}
+    >
+      Delete
+    </DropdownMenuItem>
   )
 }

@@ -38,7 +38,7 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui"
-import { ConfirmDialog } from "@/components/confirm-dialog"
+import { useConfirmDialog } from "@/components/confirm-dialog"
 import FormattedDate from "@/components/formatted-date"
 import { RowActionsMenu } from "@/components/row-actions-menu"
 import ExternalLink from "@/components/external-link"
@@ -93,6 +93,7 @@ export default function ApplicationTable({
   followupCount: number
 }) {
   const { values, schedule } = usePendingActions()
+  const { confirm } = useConfirmDialog()
 
   const pendingDeletes = new Set([
     ...values("deleteApplication"),
@@ -353,18 +354,22 @@ export default function ApplicationTable({
   )
 
   const bulkDeleteButton = (
-    <ConfirmDialog
-      trigger={
-        <Button variant="destructive" size="sm">
-          Delete selected
-        </Button>
+    <Button
+      variant="destructive"
+      size="sm"
+      onClick={() =>
+        confirm({
+          title: `Delete ${n} application${n === 1 ? "" : "s"}?`,
+          description:
+            "This will delete the selected applications. You'll have a few seconds to undo.",
+          confirmLabel: "Delete",
+          confirmVariant: "destructive",
+          action: bulkDelete,
+        })
       }
-      action={bulkDelete}
-      title={`Delete ${n} application${n === 1 ? "" : "s"}?`}
-      description="This will delete the selected applications. You'll have a few seconds to undo."
-      confirmLabel="Delete"
-      confirmVariant="destructive"
-    />
+    >
+      Delete selected
+    </Button>
   )
 
   return (

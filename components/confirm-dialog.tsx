@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useTransition } from "react"
+import { createContext, useContext, useState, useTransition } from "react"
 
 import { toast } from "sonner"
 
@@ -13,72 +13,89 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-  DialogTrigger,
 } from "@/components/ui"
 
-export function ConfirmDialog({
-  trigger,
-  action,
-  title,
-  description,
-  confirmLabel = "Confirm",
-  cancelLabel = "Cancel",
-  pendingLabel = "Working…",
-  confirmVariant = "default",
-  confirmDisabled = false,
-}: {
-  trigger: React.ReactNode
-  action: () => void | Promise<void>
+type ConfirmConfig = {
   title: string
   description?: React.ReactNode
+  action: () => void | Promise<void>
   confirmLabel?: string
   cancelLabel?: string
   pendingLabel?: string
   confirmVariant?: "default" | "destructive"
   confirmDisabled?: boolean
+}
+
+type ConfirmDialogContextValue = {
+  confirm: (config: ConfirmConfig) => void
+}
+
+const ConfirmDialogContext = createContext<ConfirmDialogContextValue | null>(null)
+
+export function ConfirmDialogProvider({
+  children,
+}: {
+  children: React.ReactNode
 }) {
   const [open, setOpen] = useState(false)
+  const [config, setConfig] = useState<ConfirmConfig | null>(null)
   const [isPending, startTransition] = useTransition()
 
+  const confirm = (cfg: ConfirmConfig) => {
+    setConfig(cfg)
+    setOpen(true)
+  }
+
   const onConfirm = () => {
+    if (!config) return
     startTransition(async () => {
       try {
-        await action()
+        await config.action()
         setOpen(false)
       } catch (error) {
         toast.error(
-          error instanceof Error
-            ? error.message
-            : "An unexpected error occurred",
+          error instanceof Error ? error.message : "An unexpected error occurred",
         )
-        return
       }
     })
   }
 
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger asChild>{trigger}</DialogTrigger>
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle>{title}</DialogTitle>
-          {description && <DialogDescription>{description}</DialogDescription>}
-        </DialogHeader>
-        <DialogFooter>
-          <DialogClose asChild>
-            <Button variant="outline" disabled={isPending}>
-              {cancelLabel}
+    <ConfirmDialogContext.Provider value={{ confirm }}>
+      {children}
+      <Dialog open={open} onOpenChange={setOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>{config?.title}</DialogTitle>
+            {config?.description && (
+              <DialogDescription>{config.description}</DialogDescription>
+            )}
+          </DialogHeader>
+          <DialogFooter>
+            <DialogClose asChild>
+              <Button variant="outline" disabled={isPending}>
+                {config?.cancelLabel ?? "Cancel"}
+              </Button>
+            </DialogClose>
+            <Button
+              variant={config?.confirmVariant ?? "default"}
+              onClick={onConfirm}
+              disabled={isPending || config?.confirmDisabled}
+            >
+              {isPending
+                ? (config?.pendingLabel ?? "Working…")
+                : (config?.confirmLabel ?? "Confirm")}
             </Button>
-          </DialogClose>
-          <Button
-            variant={confirmVariant}
-            onClick={onConfirm}
-            disabled={isPending || confirmDisabled}
-          >
-            {isPending ? pendingLabel : confirmLabel}
-          </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </ConfirmDialogContext.Provider>
   )
+}
+
+export function useConfirmDialog() {
+  const ctx = useContext(ConfirmDialogContext)
+  if (!ctx)
+    throw new Error("useConfirmDialog must be used within ConfirmDialogProvider")
+  return ctx
 }
