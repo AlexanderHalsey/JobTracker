@@ -6,21 +6,24 @@ import { toast } from "sonner"
 
 import {
   decodeActionStream,
+  type ActionRunnerResult,
   type ActionStreamState,
   type ActionStreamStatus,
   type ExitCodePayload,
 } from "@/lib/action-runner"
 
 type UseActionStreamReturn = ActionStreamState & {
-  run: () => void
+  run: (params?: Record<string, string>) => void
   abort: () => void
   resultSaved: boolean
+  latestResult: ActionRunnerResult | undefined
 }
 
 export function useActionStream(actionName: string): UseActionStreamReturn {
   const [lines, setLines] = useState<string[]>([])
   const [status, setStatus] = useState<ActionStreamStatus>("idle")
   const [resultSaved, setResultSaved] = useState(false)
+  const [latestResult, setLatestResult] = useState<ActionRunnerResult>()
   const [exitCode, setExitCode] = useState<number>()
   const [errorMessage, setErrorMessage] = useState<string>()
 
@@ -31,58 +34,68 @@ export function useActionStream(actionName: string): UseActionStreamReturn {
     setStatus("aborted")
   }, [])
 
-  const run = useCallback(() => {
-    abortRef.current?.abort()
+  const run = useCallback(
+    (params?: Record<string, string>) => {
+      abortRef.current?.abort()
 
-    setLines([])
-    setStatus("running")
-    setResultSaved(false)
-    setExitCode(undefined)
-    setErrorMessage(undefined)
+      setLines([])
+      setStatus("running")
+      setResultSaved(false)
+      setLatestResult(undefined)
+      setExitCode(undefined)
+      setErrorMessage(undefined)
 
-    const controller = new AbortController()
-    abortRef.current = controller
+      const controller = new AbortController()
+      abortRef.current = controller
 
-    async function stream() {
-      try {
-        const response = await fetch(`/api/actions/${actionName}`, {
-          method: "POST",
-          signal: controller.signal,
-        })
+      async function stream() {
+        try {
+          const response = await fetch(`/api/actions/${actionName}`, {
+            method: "POST",
+            signal: controller.signal,
+            ...(params && {
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(params),
+            }),
+          })
 
-        if (!response.ok || !response.body) {
-          toast.error(
-            `${response.status} - ${response.statusText}\nFailed to start action stream.`,
-          )
-          setStatus("error")
-          return
-        }
+          if (!response.ok || !response.body) {
+            toast.error(
+              `${response.status} - ${response.statusText}\nFailed to start action stream.`,
+            )
+            setStatus("error")
+            return
+          }
 
-        const handleTerminal = ({
-          resultSaved,
-          exitCode,
-          errorMessage,
-        }: ExitCodePayload) => {
-          setExitCode(exitCode)
-          if (resultSaved) setResultSaved(true)
-          if (errorMessage) setErrorMessage(errorMessage)
-          setStatus(exitCode === 0 && !errorMessage ? "done" : "error")
-        }
+          const handleTerminal = ({
+            resultSaved,
+            exitCode,
+            errorMessage,
+          }: ExitCodePayload) => {
+            if (controller.signal.aborted) return
+            setExitCode(exitCode)
+            if (resultSaved) setResultSaved(true)
+            if (errorMessage) setErrorMessage(errorMessage)
+            setStatus(exitCode === 0 && !errorMessage ? "done" : "error")
+          }
 
-        await decodeActionStream(response.body, {
-          message: (line) => setLines((prev) => [...prev, line]),
-          done: handleTerminal,
-          error: handleTerminal,
-        })
-      } catch (err) {
-        if (!(err instanceof DOMException && err.name === "AbortError")) {
-          setStatus("error")
+          await decodeActionStream(response.body, {
+            message: (line) => setLines((prev) => [...prev, line]),
+            done: handleTerminal,
+            error: handleTerminal,
+            result: (r) => setLatestResult(r),
+          })
+        } catch (err) {
+          if (!(err instanceof DOMException && err.name === "AbortError")) {
+            setStatus("error")
+          }
         }
       }
-    }
 
-    void stream()
-  }, [actionName])
+      void stream()
+    },
+    [actionName],
+  )
 
   useEffect(() => {
     return () => {
@@ -90,5 +103,14 @@ export function useActionStream(actionName: string): UseActionStreamReturn {
     }
   }, [])
 
-  return { lines, status, resultSaved, exitCode, errorMessage, run, abort }
+  return {
+    lines,
+    status,
+    resultSaved,
+    latestResult,
+    exitCode,
+    errorMessage,
+    run,
+    abort,
+  }
 }

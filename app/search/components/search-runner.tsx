@@ -55,7 +55,7 @@ export default function RunSearchSheet() {
               Stop
             </Button>
           ) : (
-            <Button size="lg" className="w-full" onClick={run}>
+            <Button size="lg" className="w-full" onClick={() => run()}>
               Run search
             </Button>
           )}

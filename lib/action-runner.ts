@@ -32,7 +32,7 @@ export type ActionStreamState = {
 
 // ── SSE protocol ─────────────────────────────────────────────────────────────
 
-const sseEventTypeSchema = z.enum(["message", "done", "error"])
+const sseEventTypeSchema = z.enum(["message", "done", "error", "result"])
 type SSEEventType = z.infer<typeof sseEventTypeSchema>
 
 const BOUNDARY = "\n\n"
@@ -153,7 +153,9 @@ export function encodeActionStream({
 
   const stdout = makeLineBuffer(async (line) => {
     if (line.startsWith(RESULT_SENTINEL)) {
-      await result?.handle(line.slice(RESULT_SENTINEL.length))
+      const rawResult = line.slice(RESULT_SENTINEL.length)
+      emit("result", rawResult)
+      await result?.handle(rawResult)
     } else {
       emit("message", line)
     }
@@ -201,6 +203,7 @@ type SSEEventPayloads = {
   message: string
   done: z.infer<typeof exitCodePayloadSchema>
   error: z.infer<typeof exitCodePayloadSchema>
+  result: ActionRunnerResult
 }
 
 type ActionStreamCallbacks = {
@@ -216,6 +219,17 @@ export async function decodeActionStream(
     done: (raw) => callbacks.done(exitCodePayloadSchema.parse(JSON.parse(raw))),
     error: (raw) =>
       callbacks.error(exitCodePayloadSchema.parse(JSON.parse(raw))),
+    result: (raw) => {
+      const parsed = actionRunnerResultSchema.safeParse(JSON.parse(raw))
+      if (parsed.success) callbacks.result(parsed.data)
+      else
+        callbacks.error(
+          exitCodePayloadSchema.parse({
+            exitCode: -1,
+            errorMessage: "Invalid result payload",
+          }),
+        )
+    },
   }
 
   const reader = stream.getReader()

@@ -1,5 +1,7 @@
 import { spawn } from "child_process"
 
+import { z } from "zod"
+
 import { getAction } from "@/lib/data"
 import {
   encodeActionStream,
@@ -8,16 +10,20 @@ import {
 import { saveReport } from "@/lib/report/save"
 
 import type { NextRequest } from "next/server"
-import { ACTION_NAMES } from "@/models"
+import { ACTION_NAMES, type ActionName } from "@/models"
 
-const resultHandlers: {
-  [name in ActionRunnerResult["name"]]?: (
-    result: Extract<ActionRunnerResult, { name: name }>,
-  ) => Promise<void>
-} = {
-  search: async (result) => {
-    await saveReport(result.report)
+type ActionConfig = {
+  params?: z.ZodObject<Record<string, z.ZodString>>
+  onResult?: (result: ActionRunnerResult) => Promise<void>
+}
+
+const actionConfigs: Partial<Record<ActionName, ActionConfig>> = {
+  search: {
+    onResult: async (result) => {
+      if (result.name === "search") await saveReport(result.report)
+    },
   },
+  // "cover-letter" config (params + onResult) added in 9C
 }
 
 export async function POST(
@@ -33,11 +39,26 @@ export async function POST(
     return Response.json({ error: "Action not found" }, { status: 404 })
   }
 
+  const actionConfig = actionConfigs[actionName]
+  const extraEnv: Record<string, string> = {}
+
+  if (actionConfig?.params) {
+    const body = await req.json().catch(() => ({}))
+    const parsed = actionConfig.params.safeParse(body)
+    if (!parsed.success) {
+      return Response.json({ error: "Invalid params" }, { status: 400 })
+    }
+    Object.assign(extraEnv, parsed.data)
+  }
+
   const { stream, stdout, stderr, finish } = encodeActionStream({
-    onResult: resultHandlers[actionName],
+    onResult: actionConfig?.onResult,
   })
 
-  const child = spawn("sh", ["-c", action.command], { detached: true })
+  const child = spawn("sh", ["-c", action.command], {
+    detached: true,
+    env: { ...process.env, ...extraEnv },
+  })
 
   child.stdin.end()
 
