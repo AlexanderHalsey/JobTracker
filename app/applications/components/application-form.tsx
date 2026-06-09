@@ -37,11 +37,13 @@ export default function ApplicationForm({
   formId,
   companies,
   application,
+  prefill,
   className,
 }: {
   formId: string
   companies: Company[]
   application?: Application
+  prefill?: Partial<ApplicationFormData>
   className?: string
 }) {
   const router = useRouter()
@@ -59,7 +61,7 @@ export default function ApplicationForm({
           notes: application.notes,
           company: { type: "existing", slug: application.company.slug },
         }
-      : { status: "pending", appliedAt: new Date(), stack: [] },
+      : { status: "pending", appliedAt: new Date(), stack: [], ...prefill },
   })
 
   const fitOptions = FIT.map((fit) => ({
@@ -70,7 +72,9 @@ export default function ApplicationForm({
     <FitTag fit={option.value as Fit} />
   )
 
-  const applicationFormFields: FormFieldsConfig<ApplicationFormDraft> = {
+  const applicationFormFields: FormFieldsConfig<
+    Omit<ApplicationFormDraft, "reportEntryId">
+  > = {
     role: {
       type: "text",
       label: "Role",

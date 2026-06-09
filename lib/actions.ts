@@ -38,14 +38,39 @@ export const updateApplicationStatus = withResult(
 export const createApplication = withResult(
   async (formData: ApplicationFormData) => {
     const response = await resolveApplication(formData)
+    let reportId: string | undefined
 
-    await prisma.application.create({
-      data: response.data,
+    await prisma.$transaction(async (tx) => {
+      if (formData.reportEntryId) {
+        const entry = await tx.reportEntry.findUniqueOrThrow({
+          where: { id: formData.reportEntryId },
+          select: { applied: true, reportId: true },
+        })
+        if (entry.applied) {
+          throw new ActionError(
+            "ALREADY_APPLIED",
+            "This entry has already been applied",
+          )
+        }
+        await tx.reportEntry.update({
+          where: { id: formData.reportEntryId },
+          data: { applied: true },
+        })
+        reportId = entry.reportId
+      }
+      await tx.application.create({ data: response.data })
     })
 
     updateTag("companies")
     updateTag(`company:${response.companySlug}`)
     updateTag("followup-count")
+    if (formData.reportEntryId) {
+      updateTag(`report-entry:${formData.reportEntryId}`)
+    }
+    if (reportId) {
+      updateTag(`report:${reportId}`)
+      updateTag("reports")
+    }
   },
 )
 
@@ -257,68 +282,3 @@ export async function refreshReports() {
   updateTag("reports")
   refresh()
 }
-
-export const applyReportEntry = withResult(async (entryId: string) => {
-  const { reportId, companySlug } = await prisma.$transaction(async (tx) => {
-    const entry = await tx.reportEntry.findUniqueOrThrow({
-      where: { id: entryId },
-    })
-
-    if (entry.applied) {
-      throw new ActionError(
-        "ALREADY_APPLIED",
-        "This entry has already been applied, no need to apply again",
-      )
-    }
-
-    const companySlug = nameToSlug(entry.company)
-
-    await tx.company.upsert({
-      where: { slug: companySlug },
-      create: {
-        name: entry.company,
-        slug: companySlug,
-        website: entry.website,
-        size: entry.size,
-        location: entry.location,
-        category: entry.category,
-        description: entry.description,
-        valuesNotes: entry.valuesNotes,
-      },
-      // DB is canonical source of truth for company data, so we don't update it with report entry data on re-apply
-      update: {},
-    })
-
-    await tx.application.create({
-      data: {
-        role: entry.role,
-        company: { connect: { slug: companySlug } },
-        status: "pending",
-        appliedAt: new Date(),
-        remotePolicy: entry.remotePolicy,
-        contract: entry.contract,
-        seniority: entry.seniority,
-        salary: entry.salary,
-        techFit: entry.techFit,
-        valuesFit: entry.valuesFit,
-        stack: entry.stack,
-        jobBoard: entry.jobBoard,
-        listingUrl: entry.listingUrl,
-        notes: entry.notes,
-      },
-    })
-
-    await tx.reportEntry.update({
-      where: { id: entryId },
-      data: { applied: true },
-    })
-
-    return { reportId: entry.reportId, companySlug }
-  })
-
-  updateTag(`report:${reportId}`)
-  updateTag("reports")
-  updateTag("companies")
-  updateTag(`company:${companySlug}`)
-  updateTag("followup-count")
-})

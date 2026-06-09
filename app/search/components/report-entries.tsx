@@ -1,16 +1,12 @@
 "use client"
 
-import { useCallback, useMemo } from "react"
+import { useMemo } from "react"
 import { useRouter } from "next/navigation"
 
-import { toast } from "sonner"
-
-import { applyReportEntry } from "@/lib/actions"
 import { orDash } from "@/lib/text-helpers"
 
 import { DataTable, DropdownMenuItem } from "@/components/ui"
 import EmptyState from "@/components/empty-state"
-import { useConfirmDialog } from "@/components/confirm-dialog"
 import { RowActionsMenu } from "@/components/row-actions-menu"
 import DescriptionList, {
   type DescriptionListField,
@@ -73,20 +69,6 @@ function EntryDetails({ entry }: { entry: ReportEntry }) {
 
 export default function ReportEntries({ entries }: { entries: ReportEntry[] }) {
   const router = useRouter()
-  const { confirm } = useConfirmDialog()
-
-  const applyEntry = useCallback(
-    async (entryId: string) => {
-      const result = await applyReportEntry(entryId)
-      if (result.ok) {
-        toast.success("Application created")
-        router.refresh()
-      } else {
-        throw new Error(result.message)
-      }
-    },
-    [router],
-  )
 
   const columns = useMemo<ColumnDef<ReportEntry>[]>(
     () => [
@@ -187,16 +169,12 @@ export default function ReportEntries({ entries }: { entries: ReportEntry[] }) {
                       node: (
                         <DropdownMenuItem
                           onSelect={() =>
-                            confirm({
-                              title: "Create application?",
-                              description:
-                                "This will create a Company and Application entry using the details from this report entry. The entry will be marked as applied.",
-                              action: () => applyEntry(row.original.id),
-                              confirmLabel: "Apply",
-                            })
+                            router.push(
+                              `/applications/new?reportEntryId=${row.original.id}`,
+                            )
                           }
                         >
-                          Mark as applied
+                          Apply
                         </DropdownMenuItem>
                       ),
                     },
@@ -206,7 +184,7 @@ export default function ReportEntries({ entries }: { entries: ReportEntry[] }) {
         ),
       },
     ],
-    [applyEntry, confirm],
+    [router],
   )
 
   if (entries.length === 0) {

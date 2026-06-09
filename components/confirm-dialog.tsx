@@ -30,7 +30,9 @@ type ConfirmDialogContextValue = {
   confirm: (config: ConfirmConfig) => void
 }
 
-const ConfirmDialogContext = createContext<ConfirmDialogContextValue | null>(null)
+const ConfirmDialogContext = createContext<ConfirmDialogContextValue | null>(
+  null,
+)
 
 export function ConfirmDialogProvider({
   children,
@@ -54,7 +56,9 @@ export function ConfirmDialogProvider({
         setOpen(false)
       } catch (error) {
         toast.error(
-          error instanceof Error ? error.message : "An unexpected error occurred",
+          error instanceof Error
+            ? error.message
+            : "An unexpected error occurred",
         )
       }
     })
@@ -63,7 +67,7 @@ export function ConfirmDialogProvider({
   return (
     <ConfirmDialogContext.Provider value={{ confirm }}>
       {children}
-      <Dialog open={open} onOpenChange={setOpen}>
+      <Dialog open={open} onOpenChange={(v) => !isPending && setOpen(v)}>
         <DialogContent>
           <DialogHeader>
             <DialogTitle>{config?.title}</DialogTitle>
@@ -96,6 +100,8 @@ export function ConfirmDialogProvider({
 export function useConfirmDialog() {
   const ctx = useContext(ConfirmDialogContext)
   if (!ctx)
-    throw new Error("useConfirmDialog must be used within ConfirmDialogProvider")
+    throw new Error(
+      "useConfirmDialog must be used within ConfirmDialogProvider",
+    )
   return ctx
 }

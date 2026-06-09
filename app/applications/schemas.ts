@@ -4,6 +4,7 @@ import { APPLICATION_STATUSES, FIT } from "@/models"
 import { endOfDay } from "date-fns"
 
 export const applicationFormSchema = z.object({
+  reportEntryId: z.string().optional(),
   role: z.string().min(1),
   company: companyComboboxItemSchema,
   listingUrl: z.url("Listing URL must be a valid URL").optional(),

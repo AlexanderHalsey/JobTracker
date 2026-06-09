@@ -1,15 +1,68 @@
-import { getCompanies } from "@/lib/data"
+import { getCompanies, getCompanyBySlug, getReportEntryById } from "@/lib/data"
+import { nameToSlug } from "@/lib/text-helpers"
 
 import FormPage from "@/components/form-page"
 import ApplicationForm from "../components/application-form"
 
-export default async function Page() {
-  const companies = await getCompanies()
+import type { ApplicationFormData } from "../types"
+
+export default async function Page({
+  searchParams,
+}: {
+  searchParams: Promise<{ reportEntryId?: string }>
+}) {
+  const [companies, { reportEntryId }] = await Promise.all([
+    getCompanies(),
+    searchParams,
+  ])
+
+  let prefill: Partial<ApplicationFormData> | undefined
+
+  if (reportEntryId) {
+    const reportEntry = await getReportEntryById(reportEntryId)
+
+    if (reportEntry && !reportEntry.applied) {
+      const companySlug = nameToSlug(reportEntry.company)
+      const existingCompany = await getCompanyBySlug(companySlug)
+
+      prefill = {
+        reportEntryId,
+        role: reportEntry.role,
+        company: existingCompany
+          ? { type: "existing", slug: companySlug }
+          : {
+              type: "new",
+              name: reportEntry.company,
+              website: reportEntry.website,
+              size: reportEntry.size,
+              location: reportEntry.location,
+              category: reportEntry.category,
+              description: reportEntry.description,
+              valuesNotes: reportEntry.valuesNotes,
+            },
+        listingUrl: reportEntry.listingUrl,
+        jobBoard: reportEntry.jobBoard,
+        remotePolicy: reportEntry.remotePolicy,
+        contract: reportEntry.contract,
+        seniority: reportEntry.seniority,
+        stack: reportEntry.stack,
+        salary: reportEntry.salary,
+        techFit: reportEntry.techFit,
+        valuesFit: reportEntry.valuesFit,
+        notes: reportEntry.notes,
+      }
+    }
+  }
 
   const formId = "new-application-form"
   return (
     <FormPage title="New Application" formId={formId} submitLabel="Create">
-      <ApplicationForm formId={formId} companies={companies} className="w-96" />
+      <ApplicationForm
+        formId={formId}
+        companies={companies}
+        prefill={prefill}
+        className="w-96"
+      />
     </FormPage>
   )
 }

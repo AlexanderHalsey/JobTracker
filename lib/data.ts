@@ -10,6 +10,7 @@ import type {
   Application,
   ApplicationListItem,
   Company,
+  ReportEntry,
   ReportListItem,
 } from "@/models"
 import type { Prisma } from "@generated/prisma/client"
@@ -133,4 +134,15 @@ export async function getReportById(id: string) {
     include: { entries: { orderBy: { company: "asc" } } },
   })
   return report ? convertNullsToUndefined(report) : undefined
+}
+
+export async function getReportEntryById(
+  id: string,
+): Promise<ReportEntry | undefined> {
+  "use cache"
+  cacheTag(`report-entry:${id}`)
+  cacheLife("max")
+  return convertNullsToUndefined(
+    await prisma.reportEntry.findUnique({ where: { id } }),
+  )
 }
