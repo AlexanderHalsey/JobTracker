@@ -8,8 +8,7 @@ import { useForm } from "react-hook-form"
 import { draftResolver } from "@/lib/forms/draft-resolver"
 import { companyFormSchema } from "../schemas"
 
-import { HugeiconsIcon } from "@hugeicons/react"
-import { Cancel01Icon, PencilEdit02Icon } from "@hugeicons/core-free-icons"
+import { Icon } from "@/components/ui"
 
 import CompanyFormFields from "./company-form-fields"
 
@@ -110,7 +109,7 @@ export default function CompanyCombobox({
               disabled={disabled}
               onClick={() => onDialogOpenChange(true)}
             >
-              <HugeiconsIcon icon={PencilEdit02Icon} />
+              <Icon name="pencilEdit02" />
             </InputGroupButton>
           </InputGroupAddon>
           <InputGroupAddon align="inline-end">
@@ -118,7 +117,7 @@ export default function CompanyCombobox({
               disabled={disabled}
               onClick={() => onChange(undefined)}
             >
-              <HugeiconsIcon icon={Cancel01Icon} />
+              <Icon name="cancel01" />
             </InputGroupButton>
           </InputGroupAddon>
         </InputGroup>

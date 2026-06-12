@@ -10,8 +10,7 @@ import {
 
 import { toast } from "sonner"
 import { differenceInDays } from "date-fns"
-import { ClockAlertIcon } from "@hugeicons/core-free-icons"
-import { HugeiconsIcon } from "@hugeicons/react"
+import { Icon } from "@/components/ui"
 
 import {
   deleteApplications,
@@ -219,7 +218,7 @@ export default function ApplicationTable({
                 <Tooltip>
                   <TooltipTrigger asChild>
                     <span className="inline-flex cursor-default text-status-warning">
-                      <HugeiconsIcon icon={ClockAlertIcon} size={14} />
+                      <Icon name="clockAlert" size={14} />
                     </span>
                   </TooltipTrigger>
                   <TooltipContent>

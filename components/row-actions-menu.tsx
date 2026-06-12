@@ -3,8 +3,7 @@
 import { Fragment } from "react"
 import Link from "next/link"
 
-import { MoreHorizontalIcon } from "@hugeicons/core-free-icons"
-import { HugeiconsIcon } from "@hugeicons/react"
+import { Icon } from "@/components/ui"
 
 import {
   Button,
@@ -33,7 +32,7 @@ export function RowActionsMenu({ actions }: { actions: RowAction[] }) {
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <Button variant="ghost" size="icon-sm">
-          <HugeiconsIcon icon={MoreHorizontalIcon} strokeWidth={2} />
+          <Icon name="moreHorizontal" strokeWidth={2} />
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">

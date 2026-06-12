@@ -10,12 +10,7 @@ import {
 
 import { cn } from "@/lib/utils"
 import { Button, buttonVariants } from "@/components/ui/button"
-import { HugeiconsIcon } from "@hugeicons/react"
-import {
-  ArrowLeftIcon,
-  ArrowRightIcon,
-  ArrowDownIcon,
-} from "@hugeicons/core-free-icons"
+import { Icon } from "@/components/ui"
 
 function Calendar({
   className,
@@ -152,8 +147,8 @@ function Calendar({
         Chevron: ({ className, orientation, ...props }) => {
           if (orientation === "left") {
             return (
-              <HugeiconsIcon
-                icon={ArrowLeftIcon}
+              <Icon
+                name="arrowLeft"
                 strokeWidth={2}
                 className={cn("size-4", className)}
                 {...props}
@@ -163,8 +158,8 @@ function Calendar({
 
           if (orientation === "right") {
             return (
-              <HugeiconsIcon
-                icon={ArrowRightIcon}
+              <Icon
+                name="arrowRight"
                 strokeWidth={2}
                 className={cn("size-4", className)}
                 {...props}
@@ -173,8 +168,8 @@ function Calendar({
           }
 
           return (
-            <HugeiconsIcon
-              icon={ArrowDownIcon}
+            <Icon
+              name="arrowDown"
               strokeWidth={2}
               className={cn("size-4", className)}
               {...props}

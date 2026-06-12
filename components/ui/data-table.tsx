@@ -19,9 +19,8 @@ import {
   getSortedRowModel,
   useReactTable,
 } from "@tanstack/react-table"
-import { ArrowRight01Icon } from "@hugeicons/core-free-icons"
-import { HugeiconsIcon } from "@hugeicons/react"
 import { cn } from "@/lib/utils"
+import { Icon } from "@/components/ui"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
 import {
@@ -243,8 +242,8 @@ export function DataTable<TData, TValue>({
       header: () => null,
       cell: ({ row }) =>
         row.getCanExpand() ? (
-          <HugeiconsIcon
-            icon={ArrowRight01Icon}
+          <Icon
+            name="arrowRight01"
             size={16}
             className={cn(
               "text-muted-foreground transition-transform",
@@ -407,9 +406,7 @@ export function DataTable<TData, TValue>({
                 return (
                   <React.Fragment key={row.id}>
                     <TableRow
-                      data-state={
-                        row.getIsSelected() ? "selected" : undefined
-                      }
+                      data-state={row.getIsSelected() ? "selected" : undefined}
                       {...(canExpand && {
                         onClick: row.getToggleExpandedHandler(),
                         className: "cursor-pointer",

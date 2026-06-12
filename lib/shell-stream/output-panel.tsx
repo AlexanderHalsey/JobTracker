@@ -2,11 +2,7 @@
 
 import { useEffect, useMemo, useRef } from "react"
 
-import {
-  CheckmarkCircle02Icon,
-  MultiplicationSignCircleIcon,
-} from "@hugeicons/core-free-icons"
-import { HugeiconsIcon } from "@hugeicons/react"
+import { Icon } from "@/components/ui"
 
 import Markdown from "@/components/markdown"
 import { useStaggeredStream } from "@/lib/hooks"
@@ -31,7 +27,10 @@ export function ShellOutputPanel({
     isRunning: status === "running",
   })
   const { displayedText: displayedResult } = useStaggeredStream(
-    useMemo(() => (!isRevealing && result ? result.split("\n") : []), [isRevealing, result]),
+    useMemo(
+      () => (!isRevealing && result ? result.split("\n") : []),
+      [isRevealing, result],
+    ),
     { isRunning: true },
   )
 
@@ -102,8 +101,8 @@ export function ShellOutputPanel({
         {status === "aborted" && <span className="text-zinc-400">aborted</span>}
         {status === "done" && (
           <>
-            <HugeiconsIcon
-              icon={CheckmarkCircle02Icon}
+            <Icon
+              name="checkmarkCircle02"
               strokeWidth={2}
               className="size-3.5 text-emerald-600"
             />
@@ -112,8 +111,8 @@ export function ShellOutputPanel({
         )}
         {status === "error" && (
           <>
-            <HugeiconsIcon
-              icon={MultiplicationSignCircleIcon}
+            <Icon
+              name="multiplicationSignCircle"
               strokeWidth={2}
               className="size-3.5 text-red-500"
             />

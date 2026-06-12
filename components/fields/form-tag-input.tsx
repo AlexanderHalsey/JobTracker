@@ -1,8 +1,7 @@
 "use client"
 
 import * as React from "react"
-import { HugeiconsIcon } from "@hugeicons/react"
-import { Cancel01Icon } from "@hugeicons/core-free-icons"
+import { Icon } from "@/components/ui"
 
 import { cn } from "@/lib/utils"
 
@@ -16,10 +15,7 @@ export default function FormTagInput({
   "aria-invalid": ariaInvalid,
   className,
   ...props
-}: Omit<
-  React.ComponentProps<"input">,
-  "value" | "onChange" | "onBlur"
-> & {
+}: Omit<React.ComponentProps<"input">, "value" | "onChange" | "onBlur"> & {
   value?: string[]
   onChange?: (value: string[]) => void
   onBlur?: () => void
@@ -94,11 +90,7 @@ export default function FormTagInput({
               }}
               className="-mr-0.5 inline-flex size-3.5 items-center justify-center rounded-sm opacity-50 hover:opacity-100"
             >
-              <HugeiconsIcon
-                icon={Cancel01Icon}
-                strokeWidth={2}
-                className="size-3"
-              />
+              <Icon name="cancel01" strokeWidth={2} className="size-3" />
             </button>
           )}
         </span>

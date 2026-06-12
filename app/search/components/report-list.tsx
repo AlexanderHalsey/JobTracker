@@ -3,10 +3,8 @@
 import Link from "next/link"
 import { isToday } from "date-fns"
 
-import { ArrowRight01Icon } from "@hugeicons/core-free-icons"
-import { HugeiconsIcon } from "@hugeicons/react"
-
 import { cn } from "@/lib/utils"
+import { Icon } from "@/components/ui"
 import { displayDate } from "@/lib/helpers"
 import EmptyState from "@/components/empty-state"
 
@@ -47,8 +45,8 @@ export default function ReportList({ reports }: { reports: ReportListItem[] }) {
                   {report._count.entries} shortlisted
                 </span>
               </div>
-              <HugeiconsIcon
-                icon={ArrowRight01Icon}
+              <Icon
+                name="arrowRight01"
                 className="size-4 shrink-0 text-muted-foreground"
               />
             </Link>

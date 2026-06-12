@@ -2,8 +2,7 @@
 
 import { useState } from "react"
 
-import { FilterIcon } from "@hugeicons/core-free-icons"
-import { HugeiconsIcon } from "@hugeicons/react"
+import { Icon } from "@/components/ui"
 
 import { useDebouncedCallback } from "@/lib/hooks"
 
@@ -84,7 +83,7 @@ export function TableFilters<TValues>({
     <Popover open={open} onOpenChange={onOpenChange}>
       <PopoverTrigger asChild>
         <Button variant="outline" size="icon" className="relative">
-          <HugeiconsIcon icon={FilterIcon} strokeWidth={2} />
+          <Icon name="filter" strokeWidth={2} />
           {count > 0 && (
             <span className="absolute -top-2 -right-2 flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[0.625rem] font-medium text-primary-foreground">
               {count}

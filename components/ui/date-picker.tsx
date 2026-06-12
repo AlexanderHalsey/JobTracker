@@ -2,10 +2,8 @@
 
 import { format } from "date-fns"
 
-import { HugeiconsIcon } from "@hugeicons/react"
-import { ChevronDown } from "@hugeicons/core-free-icons"
-
 import { cn } from "@/lib/utils"
+import { Icon } from "@/components/ui"
 import { Button } from "@/components/ui/button"
 import { Calendar } from "@/components/ui/calendar"
 import {
@@ -51,7 +49,7 @@ export function DatePicker({
           <span className="truncate">
             {value ? format(value, dateFormat) : placeholder}
           </span>
-          <HugeiconsIcon icon={ChevronDown} className="shrink-0" />
+          <Icon name="chevronDown" className="shrink-0" />
         </Button>
       </PopoverTrigger>
       <PopoverContent className="w-auto p-0" align="start">
