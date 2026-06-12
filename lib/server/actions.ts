@@ -1,10 +1,10 @@
 "use server"
 
 import { refresh, updateTag } from "next/cache"
-import prisma from "./prisma/client"
+import prisma from "@/lib/prisma/client"
 
-import { ActionError, withResult } from "./actions-result"
-import { nameToSlug } from "./text-helpers"
+import { ActionError, withResult } from "./result"
+import { nameToSlug } from "@/lib/helpers/text"
 
 import {
   applicationFormSchema,
@@ -17,7 +17,7 @@ import { actionFormSchema, type ActionFormData } from "@/app/settings"
 
 import { saveReport } from "@/lib/report/save"
 
-import type { ReportData } from "./report/parser"
+import type { ReportData } from "@/lib/report/parser"
 
 import type { ActionName, ApplicationStatus } from "@/models"
 import type { Prisma } from "@/prisma/generated/prisma/client"
@@ -141,6 +141,7 @@ async function resolveApplication(data: ApplicationFormData): Promise<{
       techFit: validatedData.techFit,
       valuesFit: validatedData.valuesFit,
       notes: validatedData.notes,
+      coverLetter: validatedData.coverLetter,
     },
     companySlug,
   }

@@ -3,14 +3,14 @@
 import { useMemo } from "react"
 import { useRouter } from "next/navigation"
 
-import { orDash } from "@/lib/text-helpers"
+import { orDash } from "@/lib/helpers"
 
 import { DataTable, DropdownMenuItem } from "@/components/ui"
 import EmptyState from "@/components/empty-state"
 import { RowActionsMenu } from "@/components/row-actions-menu"
-import DescriptionList, {
-  type DescriptionListField,
-} from "@/components/description-list"
+import DisplayFields, {
+  type DisplayField,
+} from "@/components/fields/display-fields"
 import Markdown from "@/components/markdown"
 import ExternalLink from "@/components/external-link"
 
@@ -49,13 +49,13 @@ function EntryDetails({ entry }: { entry: ReportEntry }) {
         value: entry.description,
         colSpan: "full",
       },
-    ] satisfies (DescriptionListField | undefined | "")[]
-  ).filter(Boolean) as DescriptionListField[]
+    ] satisfies (DisplayField | undefined | "")[]
+  ).filter(Boolean) as DisplayField[]
 
   return (
     <div className="space-y-4 px-2 py-1">
       {fields.length > 0 && (
-        <DescriptionList fields={fields} col={1} colMd={2} />
+        <DisplayFields fields={fields} col={1} colMd={2} />
       )}
       {entry.notes && (
         <div>

@@ -1,4 +1,4 @@
-import { getApplicationById } from "@/lib/data"
+import { getApplicationById } from "@/lib/server"
 
 import Link from "next/link"
 import { notFound } from "next/navigation"

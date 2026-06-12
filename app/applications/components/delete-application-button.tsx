@@ -4,8 +4,8 @@ import { useCallback } from "react"
 
 import { useRouter } from "next/navigation"
 
-import { deleteApplication } from "@/lib/actions"
-import { unwrap } from "@/lib/unwrap"
+import { deleteApplication } from "@/lib/server/actions"
+import { unwrap } from "@/lib/server/unwrap"
 import { usePendingActions } from "@/app/providers"
 import { useConfirmDialog } from "@/components/confirm-dialog"
 import { Button, DropdownMenuItem } from "@/components/ui"

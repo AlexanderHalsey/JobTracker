@@ -1,8 +1,8 @@
 import FormattedDate from "@/components/formatted-date"
 import ExternalLink from "@/components/external-link"
-import DescriptionList, {
-  type DescriptionListField,
-} from "@/components/description-list"
+import DisplayFields, {
+  type DisplayField,
+} from "@/components/fields/display-fields"
 
 import type { Company } from "@/models"
 
@@ -20,7 +20,12 @@ export default function CompanyInfo({ company }: { company: Company }) {
     },
     { id: "location", label: "Location", value: company.location },
     { id: "size", label: "Size", value: company.size },
-    { id: "category", label: "Category", value: company.category },
+    {
+      id: "category",
+      label: "Category",
+      value: company.category,
+      colSpan: { default: "full", md: 2 },
+    },
     {
       id: "description",
       label: "Description",
@@ -33,9 +38,7 @@ export default function CompanyInfo({ company }: { company: Company }) {
       value: company.valuesNotes,
       colSpan: "full",
     },
-  ] satisfies DescriptionListField[]
+  ] satisfies DisplayField[]
 
-  return (
-    <DescriptionList fields={fields} colLg={2} colMd={2} colSm={1} col={1} />
-  )
+  return <DisplayFields fields={fields} col={1} colMd={2} colLg={3} />
 }

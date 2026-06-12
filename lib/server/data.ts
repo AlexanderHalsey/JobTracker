@@ -1,8 +1,8 @@
 import { cacheLife, cacheTag } from "next/cache"
 import { subDays } from "date-fns"
-import prisma from "./prisma/client"
+import prisma from "@/lib/prisma/client"
 
-import { convertNullsToUndefined } from "./prisma/nulls"
+import { convertNullsToUndefined } from "@/lib/prisma/nulls"
 
 import type {
   Action,

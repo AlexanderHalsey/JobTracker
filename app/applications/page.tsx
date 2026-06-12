@@ -1,4 +1,4 @@
-import { getApplications, getCompanies, getFollowupCount } from "@/lib/data"
+import { getApplications, getCompanies, getFollowupCount } from "@/lib/server"
 import { applicationQuery } from "./filter"
 import { applicationSort } from "./sort"
 import { applicationPagination } from "./pagination"

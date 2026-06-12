@@ -3,8 +3,7 @@
 import { Toaster, TooltipProvider } from "@/components/ui"
 import { ConfirmDialogProvider } from "@/components/confirm-dialog"
 
-import { composeProviders } from "@/lib/compose-providers"
-import { createPendingActions } from "@/lib/pending-actions"
+import { composeProviders, createPendingActions } from "@/lib/providers"
 
 import "@/lib/forms/zod-config"
 

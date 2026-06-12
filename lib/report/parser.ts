@@ -1,6 +1,6 @@
 import matter from "gray-matter"
 import { z } from "zod"
-import { shallowSnakeToCamel } from "../text-helpers"
+import { shallowSnakeToCamel } from "@/lib/helpers/text"
 
 import { FIT } from "@/models"
 

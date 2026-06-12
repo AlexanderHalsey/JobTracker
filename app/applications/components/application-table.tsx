@@ -17,8 +17,8 @@ import {
   deleteApplications,
   updateApplicationStatus,
   updateApplicationsStatus,
-} from "@/lib/actions"
-import { unwrap } from "@/lib/unwrap"
+} from "@/lib/server/actions"
+import { unwrap } from "@/lib/server/unwrap"
 import { cn } from "@/lib/utils"
 import { useTableUrlState, usePushSearchParams } from "@/lib/hooks"
 import { usePendingActions } from "@/app/providers"
@@ -55,7 +55,7 @@ import {
 import { applicationSort, type ApplicationSortValue } from "../sort"
 import { applicationPagination } from "../pagination"
 import { FOLLOWUP_DAYS, followupCutoff } from "../followup"
-import { orDash } from "@/lib/text-helpers"
+import { orDash } from "@/lib/helpers"
 
 import {
   APPLICATION_STATUSES,
@@ -212,7 +212,9 @@ export default function ApplicationTable({
           const needsFollowup = status === "pending" && daysOld >= FOLLOWUP_DAYS
           return (
             <div className="flex items-center gap-1.5">
-              <NavLink href={`/companies/${company.slug}`}>{company.name}</NavLink>
+              <NavLink href={`/companies/${company.slug}`}>
+                {company.name}
+              </NavLink>
               {needsFollowup && (
                 <Tooltip>
                   <TooltipTrigger asChild>
@@ -283,7 +285,11 @@ export default function ApplicationTable({
         accessorKey: "listingUrl",
         meta: { className: "max-w-40 truncate" },
         cell: ({ row }) =>
-          orDash(row.original.listingUrl && <ExternalLink url={row.original.listingUrl} />),
+          orDash(
+            row.original.listingUrl && (
+              <ExternalLink url={row.original.listingUrl} />
+            ),
+          ),
       },
       {
         header: "Actions",

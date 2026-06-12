@@ -9,5 +9,5 @@ export type Action = Prettify<
   >
 >
 
-export const ACTION_NAMES = ["search"] as const
+export const ACTION_NAMES = ["search", "coverLetter"] as const
 export type ActionName = (typeof ACTION_NAMES)[number]

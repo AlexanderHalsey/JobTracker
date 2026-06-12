@@ -2,7 +2,7 @@
 
 import React from "react"
 
-import { isSearchMatch, nameToSlug } from "@/lib/text-helpers"
+import { isSearchMatch, nameToSlug } from "@/lib/helpers"
 
 import { useForm } from "react-hook-form"
 import { draftResolver } from "@/lib/forms/draft-resolver"

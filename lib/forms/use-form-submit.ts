@@ -1,7 +1,7 @@
 "use client"
 
 import { toast } from "sonner"
-import { ApplicationError } from "@/lib/application-error"
+import { ApplicationError } from "@/lib/helpers"
 import type { FieldPath, FieldValues, UseFormReturn } from "react-hook-form"
 
 export function useFormSubmit<
@@ -34,7 +34,9 @@ export function useFormSubmit<
           return
         }
       }
-      toast.error(err instanceof Error ? err.message : "An unexpected error occurred")
+      toast.error(
+        err instanceof Error ? err.message : "An unexpected error occurred",
+      )
     }
   }
 

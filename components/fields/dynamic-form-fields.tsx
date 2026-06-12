@@ -3,9 +3,12 @@
 import { Controller, type Control, type Path } from "react-hook-form"
 
 import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui"
+import { cn } from "@/lib/utils"
+import type { ObjectValuedPaths } from "@/types"
+
+import { colSpanClass, gridContainerClass } from "./helpers"
 import { renderControl } from "./render-control"
 import type { FieldsConfig } from "./types"
-import type { ObjectValuedPaths } from "@/types"
 
 export type FormFieldsConfig<T extends Record<PropertyKey, unknown>> =
   FieldsConfig<T>
@@ -17,14 +20,34 @@ export type DynamicFormFieldsProps<
   control: Control<TParent>
   formFields: FormFieldsConfig<TSubset>
   prefix?: ObjectValuedPaths<TParent>
+  className?: string
+  col?: number
+  colSm?: number
+  colMd?: number
+  colLg?: number
 }
 
 export default function DynamicFormFields<
   TParent extends Record<PropertyKey, unknown>,
   TSubset extends Record<PropertyKey, unknown> = TParent,
->({ control, formFields, prefix }: DynamicFormFieldsProps<TParent, TSubset>) {
+>({
+  control,
+  formFields,
+  prefix,
+  className,
+  col,
+  colSm,
+  colMd,
+  colLg,
+}: DynamicFormFieldsProps<TParent, TSubset>) {
   return (
-    <FieldGroup className="gap-2">
+    <FieldGroup
+      className={cn(
+        "gap-2",
+        gridContainerClass(col, colSm, colMd, colLg),
+        className,
+      )}
+    >
       {(Object.keys(formFields) as (keyof typeof formFields & string)[]).map(
         (key) => (
           <Controller
@@ -38,18 +61,24 @@ export default function DynamicFormFields<
             render={({ field, fieldState }) => (
               <Field
                 data-invalid={fieldState.invalid}
-                className={fieldState.error ? "mb-0" : "mb-7"}
+                className={cn(
+                  colSpanClass(formFields[key].colSpan),
+                  fieldState.error ? "mb-0" : "mb-7",
+                )}
               >
-                <FieldLabel htmlFor={field.name}>
-                  <span>
-                    {formFields[key].label}
-                    {formFields[key].required && (
-                      <span aria-hidden className="text-destructive ml-1">
-                        *
-                      </span>
-                    )}
-                  </span>
-                </FieldLabel>
+                <div className="flex items-center justify-between">
+                  <FieldLabel htmlFor={field.name}>
+                    <span>
+                      {formFields[key].label}
+                      {formFields[key].required && (
+                        <span aria-hidden className="text-destructive ml-1">
+                          *
+                        </span>
+                      )}
+                    </span>
+                  </FieldLabel>
+                  {formFields[key].labelAction}
+                </div>
                 {renderControl(formFields[key], {
                   id: field.name,
                   name: field.name,

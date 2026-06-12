@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useRef } from "react"
+import { useEffect, useMemo, useRef } from "react"
 
 import {
   CheckmarkCircle02Icon,
@@ -8,30 +8,47 @@ import {
 } from "@hugeicons/core-free-icons"
 import { HugeiconsIcon } from "@hugeicons/react"
 
+import Markdown from "@/components/markdown"
 import { useStaggeredStream } from "@/lib/hooks"
 import { cn } from "@/lib/utils"
-import type { ActionStreamState } from "@/lib/action-runner"
+import type { ShellStreamState } from "./stream"
 
-type ActionOutputPanelProps = ActionStreamState & {
+type ShellOutputPanelProps = ShellStreamState & {
   stretch?: boolean
+  result?: string
 }
 
-export function ActionOutputPanel({
+export function ShellOutputPanel({
   lines,
   status,
   errorMessage,
   exitCode,
   stretch = false,
-}: ActionOutputPanelProps) {
+  result,
+}: ShellOutputPanelProps) {
   const bottomRef = useRef<HTMLDivElement>(null)
-  const { displayedText, isWaiting } = useStaggeredStream(lines, {
+  const { displayedText, isWaiting, isRevealing } = useStaggeredStream(lines, {
     isRunning: status === "running",
   })
-  const displayedLines = displayedText ? displayedText.split("\n") : []
+  const { displayedText: displayedResult } = useStaggeredStream(
+    useMemo(() => (!isRevealing && result ? result.split("\n") : []), [isRevealing, result]),
+    { isRunning: true },
+  )
+
+  // Hold back any partial last line that starts an HTML tag so the markdown
+  // renderer never sees a half-formed element like `<div sty`.
+  const safeDisplayText = useMemo(() => {
+    if (!displayedText || status !== "running") return displayedText ?? ""
+    const lastNewline = displayedText.lastIndexOf("\n")
+    if (lastNewline === -1) return displayedText
+    return displayedText.slice(lastNewline + 1).startsWith("<")
+      ? displayedText.slice(0, lastNewline + 1)
+      : displayedText
+  }, [displayedText, status])
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: "smooth" })
-  }, [displayedText])
+  }, [displayedText, displayedResult])
 
   return (
     <div
@@ -52,20 +69,22 @@ export function ActionOutputPanel({
           </p>
         ) : (
           <>
-            {displayedLines.map((line, i) => (
-              <div
-                key={i}
-                className="whitespace-pre-wrap break-all text-zinc-700"
-              >
-                {line || " "}
-              </div>
-            ))}
-            {isWaiting && (
+            {safeDisplayText && (
+              <Markdown allowHtml className="text-zinc-700">
+                {safeDisplayText}
+              </Markdown>
+            )}
+            {(isWaiting || safeDisplayText !== displayedText) && (
               <div className="flex items-center gap-2 text-zinc-400">
                 <span
                   aria-hidden="true"
                   className="inline-block h-4 w-2 animate-pulse rounded-xs bg-current"
                 />
+              </div>
+            )}
+            {displayedResult && (
+              <div className="mt-6 font-sans text-sm leading-relaxed text-zinc-900 whitespace-pre-wrap">
+                {displayedResult}
               </div>
             )}
           </>

@@ -1,4 +1,5 @@
 import ReactMarkdown, { type Components } from "react-markdown"
+import rehypeRaw from "rehype-raw"
 import remarkGfm from "remark-gfm"
 
 import { cn } from "@/lib/utils"
@@ -63,13 +64,19 @@ const components: Components = {
 export default function Markdown({
   children,
   className,
+  allowHtml = false,
 }: {
   children: string
   className?: string
+  allowHtml?: boolean
 }) {
   return (
     <div className={cn("text-xs", className)}>
-      <ReactMarkdown remarkPlugins={[remarkGfm]} components={components}>
+      <ReactMarkdown
+        remarkPlugins={[remarkGfm]}
+        rehypePlugins={allowHtml ? [rehypeRaw] : []}
+        components={components}
+      >
         {children}
       </ReactMarkdown>
     </div>

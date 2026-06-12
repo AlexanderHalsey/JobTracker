@@ -1,4 +1,4 @@
-import { getCompanyBySlug } from "@/lib/data"
+import { getCompanyBySlug } from "@/lib/server"
 
 import { notFound } from "next/navigation"
 import Link from "next/link"
@@ -33,18 +33,22 @@ export default async function Page({
         </>
       }
     >
-      <CompanyInfo company={company} />
-      <h2 className="text-xl font-semibold mt-10 mb-4">Applications</h2>
-      {company.applications.map((application, index) => (
-        <NavLink
-          key={application.id}
-          href={`/applications/${application.id}`}
-          className="mb-3"
-        >
-          {`${index + 1}) ${application.role} - Applied on `}
-          <FormattedDate date={application.appliedAt} />
-        </NavLink>
-      ))}
+      <div className="flex justify-center">
+        <div className="w-full max-w-3xl">
+          <CompanyInfo company={company} />
+          <h2 className="text-xl font-semibold mt-10 mb-4">Applications</h2>
+          {company.applications.map((application, index) => (
+            <NavLink
+              key={application.id}
+              href={`/applications/${application.id}`}
+              className="mb-3"
+            >
+              {`${index + 1}) ${application.role} - Applied on `}
+              <FormattedDate date={application.appliedAt} />
+            </NavLink>
+          ))}
+        </div>
+      </div>
     </LayoutPage>
   )
 }

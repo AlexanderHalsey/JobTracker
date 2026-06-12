@@ -1,9 +1,9 @@
 import { Suspense } from "react"
 import { notFound } from "next/navigation"
 
-import { displayDate } from "@/lib/date-helpers"
+import { displayDate } from "@/lib/helpers"
 
-import { getReportById } from "@/lib/data"
+import { getReportById } from "@/lib/server"
 import LayoutPage from "@/components/layout-page"
 import Markdown from "@/components/markdown"
 import ReportEntries from "../components/report-entries"

@@ -7,7 +7,7 @@ import { ArrowRight01Icon } from "@hugeicons/core-free-icons"
 import { HugeiconsIcon } from "@hugeicons/react"
 
 import { cn } from "@/lib/utils"
-import { displayDate } from "@/lib/date-helpers"
+import { displayDate } from "@/lib/helpers"
 import EmptyState from "@/components/empty-state"
 
 import type { ReportListItem } from "@/models"

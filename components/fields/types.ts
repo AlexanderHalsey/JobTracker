@@ -21,7 +21,12 @@ export type FieldControlProps<TValue> = {
 
 export type FieldOption = { value: string; label: string }
 
-export type FieldConfig<TValue> = { required?: boolean } & (
+export type ColSpan = number | "full"
+export type ResponsiveColSpan =
+  | ColSpan
+  | { default?: ColSpan; sm?: ColSpan; md?: ColSpan; lg?: ColSpan }
+
+export type FieldConfig<TValue> = { required?: boolean; labelAction?: React.ReactNode; colSpan?: ResponsiveColSpan } & (
   | { type: "text"; label: string; placeholder?: string; autoComplete?: string; className?: string }
   | {
       type: "textarea"

@@ -1,5 +1,10 @@
-import { getCompanies, getCompanyBySlug, getReportEntryById } from "@/lib/data"
-import { nameToSlug } from "@/lib/text-helpers"
+import {
+  getAction,
+  getCompanies,
+  getCompanyBySlug,
+  getReportEntryById,
+} from "@/lib/server"
+import { nameToSlug } from "@/lib/helpers/text"
 
 import FormPage from "@/components/form-page"
 import ApplicationForm from "../components/application-form"
@@ -11,9 +16,10 @@ export default async function Page({
 }: {
   searchParams: Promise<{ reportEntryId?: string }>
 }) {
-  const [companies, { reportEntryId }] = await Promise.all([
+  const [companies, { reportEntryId }, coverLetterAction] = await Promise.all([
     getCompanies(),
     searchParams,
+    getAction("coverLetter"),
   ])
 
   let prefill: Partial<ApplicationFormData> | undefined
@@ -61,7 +67,8 @@ export default async function Page({
         formId={formId}
         companies={companies}
         prefill={prefill}
-        className="w-96"
+        className="w-full max-w-3xl"
+        coverLetterAction={!!coverLetterAction}
       />
     </FormPage>
   )

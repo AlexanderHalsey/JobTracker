@@ -19,4 +19,5 @@ export const applicationFormSchema = z.object({
   valuesFit: z.enum(FIT).optional(),
   appliedAt: z.date().max(endOfDay(new Date())),
   notes: z.string().optional(),
+  coverLetter: z.string().optional(),
 })

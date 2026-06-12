@@ -1,16 +1,18 @@
 "use client"
 
+import { useState } from "react"
 import { useRouter } from "next/navigation"
 
-import { createApplication, updateApplication } from "@/lib/actions"
-import { unwrap } from "@/lib/unwrap"
+import { createApplication, updateApplication } from "@/lib/server/actions"
+import { unwrap } from "@/lib/server/unwrap"
 
-import { useForm } from "react-hook-form"
+import { useForm, useWatch } from "react-hook-form"
 import { applicationFormSchema } from "../schemas"
 import { draftResolver } from "@/lib/forms/draft-resolver"
 import { useFormSubmit } from "@/lib/forms/use-form-submit"
 
 import CompanyCombobox from "@/app/companies/components/company-combobox"
+import CoverLetterSheet from "./cover-letter-sheet"
 
 import { toast } from "sonner"
 
@@ -39,29 +41,47 @@ export default function ApplicationForm({
   application,
   prefill,
   className,
+  coverLetterAction = false,
 }: {
   formId: string
   companies: Company[]
   application?: Application
   prefill?: Partial<ApplicationFormData>
   className?: string
+  coverLetterAction?: boolean
 }) {
   const router = useRouter()
 
-  const form = useForm<ApplicationFormDraft, unknown, ApplicationFormData>({
-    resolver: draftResolver(applicationFormSchema),
-    mode: "onTouched",
-    defaultValues: application
+  const [initialValues] = useState<ApplicationFormDraft | undefined>(() =>
+    application
       ? {
           role: application.role,
           listingUrl: application.listingUrl,
           jobBoard: application.jobBoard,
           status: application.status,
           appliedAt: application.appliedAt,
+          remotePolicy: application.remotePolicy,
+          contract: application.contract,
+          seniority: application.seniority,
+          salary: application.salary,
+          stack: application.stack,
+          techFit: application.techFit,
+          valuesFit: application.valuesFit,
           notes: application.notes,
+          coverLetter: application.coverLetter,
           company: { type: "existing", slug: application.company.slug },
         }
-      : { status: "pending", appliedAt: new Date(), stack: [], ...prefill },
+      : prefill
+        ? { status: "pending", appliedAt: new Date(), stack: [], ...prefill }
+        : undefined,
+  )
+
+  const form = useForm<ApplicationFormDraft, unknown, ApplicationFormData>({
+    resolver: draftResolver(applicationFormSchema),
+    mode: "onTouched",
+    defaultValues: { status: "pending", appliedAt: new Date(), stack: [] },
+    values: initialValues,
+    resetOptions: { keepDefaultValues: true },
   })
 
   const fitOptions = FIT.map((fit) => ({
@@ -71,6 +91,38 @@ export default function ApplicationForm({
   const renderFitOption = (option: { value: string }) => (
     <FitTag fit={option.value as Fit} />
   )
+
+  const [
+    watchedRole,
+    watchedCompany,
+    watchedListingUrl,
+    watchedSeniority,
+    watchedStack,
+    watchedRemotePolicy,
+    watchedContract,
+    watchedSalary,
+    watchedTechFit,
+    watchedValuesFit,
+  ] = useWatch({
+    control: form.control,
+    name: [
+      "role",
+      "company",
+      "listingUrl",
+      "seniority",
+      "stack",
+      "remotePolicy",
+      "contract",
+      "salary",
+      "techFit",
+      "valuesFit",
+    ],
+  })
+
+  const watchedCompanyData =
+    watchedCompany?.type === "existing"
+      ? companies.find((c) => c.slug === watchedCompany.slug)
+      : undefined
 
   const applicationFormFields: FormFieldsConfig<
     Omit<ApplicationFormDraft, "reportEntryId">
@@ -128,6 +180,7 @@ export default function ApplicationForm({
       label: "Listing URL",
       placeholder: "Enter listing URL",
       autoComplete: "off",
+      colSpan: { default: "full", md: 2 },
     },
     jobBoard: {
       type: "text",
@@ -158,6 +211,7 @@ export default function ApplicationForm({
       label: "Tech Stack",
       placeholder: "Enter company tech stack (comma separated)",
       autoComplete: "off",
+      colSpan: { default: "full", md: 2 },
     },
     salary: {
       type: "text",
@@ -177,11 +231,43 @@ export default function ApplicationForm({
       options: fitOptions,
       renderOption: renderFitOption,
     },
+    coverLetter: {
+      type: "textarea",
+      label: "Cover Letter",
+      placeholder: "Cover letter text",
+      autoComplete: "off",
+      colSpan: "full",
+      labelAction: coverLetterAction ? (
+        <CoverLetterSheet
+          jobTitle={watchedRole}
+          companyName={
+            watchedCompany?.type === "existing"
+              ? watchedCompanyData?.name
+              : watchedCompany?.type === "new"
+                ? watchedCompany.name
+                : undefined
+          }
+          companyCategory={watchedCompanyData?.category ?? undefined}
+          companyDescription={watchedCompanyData?.description ?? undefined}
+          companyValues={watchedCompanyData?.valuesNotes ?? undefined}
+          listingUrl={watchedListingUrl}
+          seniority={watchedSeniority}
+          techStack={watchedStack}
+          remotePolicy={watchedRemotePolicy}
+          contract={watchedContract}
+          salary={watchedSalary}
+          techFit={watchedTechFit}
+          valuesFit={watchedValuesFit}
+          onAccept={(text) => form.setValue("coverLetter", text)}
+        />
+      ) : undefined,
+    },
     notes: {
       type: "textarea",
       label: "Notes",
       placeholder: "Additional notes about the application",
       autoComplete: "off",
+      colSpan: "full",
     },
   }
 
@@ -207,6 +293,10 @@ export default function ApplicationForm({
       <DynamicFormFields
         control={form.control}
         formFields={applicationFormFields}
+        col={1}
+        colSm={1}
+        colMd={2}
+        colLg={3}
       />
     </form>
   )

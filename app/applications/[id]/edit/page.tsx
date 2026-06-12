@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation"
 
-import { getApplicationById, getCompanies } from "@/lib/data"
+import { getAction, getApplicationById, getCompanies } from "@/lib/server"
 
 import FormPage from "@/components/form-page"
 import ApplicationForm from "../../components/application-form"
@@ -12,9 +12,10 @@ export default async function Page({
 }) {
   const { id } = await params
 
-  const [application, companies] = await Promise.all([
+  const [application, companies, coverLetterAction] = await Promise.all([
     getApplicationById(id),
     getCompanies(),
+    getAction("coverLetter"),
   ])
 
   if (!application) notFound()
@@ -27,7 +28,8 @@ export default async function Page({
         formId={formId}
         companies={companies}
         application={application}
-        className="w-96"
+        className="w-full max-w-2xl"
+        coverLetterAction={!!coverLetterAction}
       />
     </FormPage>
   )

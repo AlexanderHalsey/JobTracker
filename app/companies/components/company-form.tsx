@@ -1,9 +1,10 @@
 "use client"
 
+import { useState } from "react"
 import { useRouter } from "next/navigation"
 
-import { updateCompany } from "@/lib/actions"
-import { unwrap } from "@/lib/unwrap"
+import { updateCompany } from "@/lib/server/actions"
+import { unwrap } from "@/lib/server/unwrap"
 
 import { useForm } from "react-hook-form"
 import { companyFormSchema } from "../schemas"
@@ -28,10 +29,13 @@ export default function CompanyForm({
 }) {
   const router = useRouter()
 
+  const [initialValues] = useState<CompanyFormDraft>(() => company)
+
   const form = useForm<CompanyFormDraft, unknown, CompanyFormData>({
     resolver: draftResolver(companyFormSchema),
     mode: "onTouched",
-    defaultValues: company,
+    values: initialValues,
+    resetOptions: { keepDefaultValues: true },
   })
 
   const { handleSubmit } = useFormSubmit({

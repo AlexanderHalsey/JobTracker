@@ -1,31 +1,19 @@
 import { z } from "zod"
 
-import { makeLineBuffer, type LineBuffer } from "@/lib/streams"
-import { reportDataSchema } from "./report/parser"
-
-import type { ActionName } from "@/models"
+import { makeLineBuffer, type LineBuffer } from "./line-buffer"
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
-export const actionRunnerResultSchema = z.discriminatedUnion("name", [
-  z.object({
-    name: z.literal("search"),
-    report: reportDataSchema,
-  }),
-]) satisfies z.ZodType<{ name: ActionName } & Record<string, unknown>>
-
-export type ActionRunnerResult = z.infer<typeof actionRunnerResultSchema>
-
-export type ActionStreamStatus =
+export type ShellStreamStatus =
   | "idle"
   | "running"
   | "done"
   | "aborted"
   | "error"
 
-export type ActionStreamState = {
+export type ShellStreamState = {
   lines: string[]
-  status: ActionStreamStatus
+  status: ShellStreamStatus
   exitCode?: number
   errorMessage?: string
 }
@@ -66,47 +54,59 @@ function parseSSEEvent(
 
 const RESULT_SENTINEL = "__RESULT__"
 
-type ActionStreamEncoderOptions = {
-  onResult?: (result: ActionRunnerResult) => Promise<void>
+export type ShellStreamEncoderOptions<TResult> = {
+  resultSchema: z.ZodType<TResult>
+  onResult?: (result: TResult) => Promise<void>
+  exposeResult?: boolean
 }
 
-type ActionStreamEncoder = {
+type ShellStreamEncoder = {
   stream: ReadableStream<Uint8Array>
   stdout: LineBuffer
   stderr: LineBuffer
   finish: (exitCode: number | null, errorMessage?: string) => Promise<void>
 }
 
-// Tracks the async lifecycle of a single __RESULT__ line. encodeActionStream
-// calls handle() when the sentinel is found and awaits settle() before closing.
-function makeResultTracker(
-  onResult: (result: ActionRunnerResult) => Promise<void>,
+function makeResultTracker<TResult>(
+  resultSchema: z.ZodType<TResult>,
+  onResult?: (result: TResult) => Promise<void>,
 ) {
+  let handled = false
   let saved = false
   let error: string | undefined
-  let pending: Promise<void> = Promise.resolve()
+  let settling: Promise<void> = Promise.resolve()
 
   return {
-    async handle(raw: string) {
-      if (saved || error) return
-      await pending
-      if (saved || error) return
-      pending = (async () => {
+    parseOnce(raw: string): TResult | undefined {
+      if (handled) return undefined
+      handled = true
+      let extracted: unknown
+      try {
+        extracted = JSON.parse(raw)
+      } catch {
+        error = "Result sentinel contained no valid JSON"
+        return undefined
+      }
+      const parsed = resultSchema.safeParse(extracted)
+      if (!parsed.success) {
+        error = "Invalid result payload"
+        return undefined
+      }
+      return parsed.data
+    },
+    persist(data: TResult): void {
+      if (!onResult) return
+      settling = (async () => {
         try {
-          const parsed = actionRunnerResultSchema.safeParse(JSON.parse(raw))
-          if (!parsed.success) {
-            error = "Invalid result payload"
-            return
-          }
-          await onResult(parsed.data)
+          await onResult(data)
           saved = true
         } catch (err) {
           error = err instanceof Error ? err.message : "Failed to save result"
         }
       })()
     },
-    async settle() {
-      await pending
+    settle(): Promise<void> {
+      return settling
     },
     get saved() {
       return saved
@@ -117,15 +117,15 @@ function makeResultTracker(
   }
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
-
-export function encodeActionStream({
+export function encodeShellStream<TResult>({
+  resultSchema,
   onResult,
-}: ActionStreamEncoderOptions = {}): ActionStreamEncoder {
+  exposeResult,
+}: ShellStreamEncoderOptions<TResult>): ShellStreamEncoder {
   const textEncoder = new TextEncoder()
   let closed = false
   let finished = false
-  const result = onResult && makeResultTracker(onResult)
+  const result = makeResultTracker(resultSchema, onResult)
   let controller: ReadableStreamDefaultController<Uint8Array>
 
   const stream = new ReadableStream<Uint8Array>({
@@ -153,9 +153,11 @@ export function encodeActionStream({
 
   const stdout = makeLineBuffer(async (line) => {
     if (line.startsWith(RESULT_SENTINEL)) {
-      const rawResult = line.slice(RESULT_SENTINEL.length)
-      emit("result", rawResult)
-      await result?.handle(rawResult)
+      const parsed = result.parseOnce(line.slice(RESULT_SENTINEL.length))
+      if (parsed !== undefined) {
+        if (exposeResult) emit("result", JSON.stringify(parsed))
+        result.persist(parsed)
+      }
     } else {
       emit("message", line)
     }
@@ -170,17 +172,17 @@ export function encodeActionStream({
     errorMessage?: string,
   ): Promise<void> {
     if (finished) return
+    finished = true
     await stdout.flush()
     await stderr.flush()
-    finished = true
-    await result?.settle()
+    await result.settle()
     exitCode ??= -1
     emit(
-      !result?.error && exitCode === 0 ? "done" : "error",
+      !result.error && exitCode === 0 ? "done" : "error",
       JSON.stringify({
         exitCode,
-        errorMessage: result?.error ?? errorMessage,
-        ...(result?.saved && { resultSaved: true }),
+        errorMessage: result.error ?? errorMessage,
+        ...(result.saved && { resultSaved: true }),
       }),
     )
     close()
@@ -199,20 +201,21 @@ const exitCodePayloadSchema = z.object({
 
 export type ExitCodePayload = z.infer<typeof exitCodePayloadSchema>
 
-type SSEEventPayloads = {
+type SSEEventPayloads<TResult> = {
   message: string
-  done: z.infer<typeof exitCodePayloadSchema>
-  error: z.infer<typeof exitCodePayloadSchema>
-  result: ActionRunnerResult
+  done: ExitCodePayload
+  error: ExitCodePayload
+  result: TResult
 }
 
-type ActionStreamCallbacks = {
-  [K in SSEEventType]: (payload: SSEEventPayloads[K]) => void
+type ShellStreamCallbacks<TResult> = {
+  [K in SSEEventType]: (payload: SSEEventPayloads<TResult>[K]) => void
 }
 
-export async function decodeActionStream(
+export async function decodeShellStream<TResult>(
   stream: ReadableStream<Uint8Array>,
-  callbacks: ActionStreamCallbacks,
+  resultSchema: z.ZodType<TResult>,
+  callbacks: ShellStreamCallbacks<TResult>,
 ): Promise<void> {
   const dispatch: { [K in SSEEventType]: (raw: string) => void } = {
     message: (raw) => callbacks.message(raw),
@@ -220,7 +223,7 @@ export async function decodeActionStream(
     error: (raw) =>
       callbacks.error(exitCodePayloadSchema.parse(JSON.parse(raw))),
     result: (raw) => {
-      const parsed = actionRunnerResultSchema.safeParse(JSON.parse(raw))
+      const parsed = resultSchema.safeParse(JSON.parse(raw))
       if (parsed.success) callbacks.result(parsed.data)
       else
         callbacks.error(

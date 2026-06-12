@@ -18,12 +18,6 @@ export default function CompanyFormFields({
       autoComplete: "off",
       required: true,
     },
-    category: {
-      type: "text",
-      label: "Category",
-      placeholder: "Enter company category (e.g. SaaS, E-commerce, etc.)",
-      autoComplete: "off",
-    },
     website: {
       type: "text",
       label: "Website",
@@ -42,21 +36,36 @@ export default function CompanyFormFields({
       placeholder: "Enter company size (e.g. 1-10, 11-50, etc.)",
       autoComplete: "off",
     },
+    category: {
+      type: "text",
+      label: "Category",
+      placeholder: "Enter company category (e.g. SaaS, E-commerce, etc.)",
+      autoComplete: "off",
+      colSpan: { default: "full", md: 2 },
+    },
     description: {
       type: "textarea",
       label: "Description",
       placeholder: "Enter company description",
       autoComplete: "off",
+      colSpan: "full",
     },
     valuesNotes: {
       type: "textarea",
       label: "Values & Notes",
       placeholder: "Enter company values and any additional notes",
       autoComplete: "off",
+      colSpan: "full",
     },
   }
 
   return (
-    <DynamicFormFields control={formControl} formFields={companyFormFields} />
+    <DynamicFormFields
+      control={formControl}
+      formFields={companyFormFields}
+      col={1}
+      colMd={2}
+      colLg={3}
+    />
   )
 }

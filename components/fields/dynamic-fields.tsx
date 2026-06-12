@@ -3,6 +3,7 @@
 import { Field, FieldGroup, FieldLabel } from "@/components/ui"
 import { cn } from "@/lib/utils"
 
+import { colSpanClass, gridContainerClass } from "./helpers"
 import { renderControl } from "./render-control"
 import type { FieldsConfig } from "./types"
 
@@ -18,18 +19,31 @@ export default function DynamicFields<TValues extends Record<PropertyKey, unknow
   onChange,
   disabled,
   className,
+  col,
+  colSm,
+  colMd,
+  colLg,
 }: {
   fields: FieldsConfig<TValues>
   value: TValues
   onChange: (value: TValues) => void
   disabled?: boolean
   className?: string
+  col?: number
+  colSm?: number
+  colMd?: number
+  colLg?: number
 }) {
   return (
-    <FieldGroup className={cn("gap-2", className)}>
+    <FieldGroup
+      className={cn("gap-2", gridContainerClass(col, colSm, colMd, colLg), className)}
+    >
       {(Object.keys(fields) as (keyof TValues & string)[]).map((key) => (
-        <Field key={key}>
-          <FieldLabel htmlFor={key}>{fields[key].label}</FieldLabel>
+        <Field key={key} className={colSpanClass(fields[key].colSpan)}>
+          <div className="flex items-center justify-between">
+            <FieldLabel htmlFor={key}>{fields[key].label}</FieldLabel>
+            {fields[key].labelAction}
+          </div>
           {renderControl(fields[key], {
             id: key,
             name: key,

@@ -1,29 +1,25 @@
 import { spawn } from "child_process"
 
-import { z } from "zod"
-
-import { getAction } from "@/lib/data"
+import { getAction } from "@/lib/server"
 import {
-  encodeActionStream,
-  type ActionRunnerResult,
-} from "@/lib/action-runner"
+  encodeShellStream,
+  type ShellStreamEncoderOptions,
+} from "@/lib/shell-stream"
 import { saveReport } from "@/lib/report/save"
+import { actionConfigs as baseConfigs } from "@/lib/actions"
 
 import type { NextRequest } from "next/server"
-import { ACTION_NAMES, type ActionName } from "@/models"
+import { ACTION_NAMES } from "@/models"
+import type { ActionConfigs } from "@/lib/actions/configs"
 
-type ActionConfig = {
-  params?: z.ZodObject<Record<string, z.ZodString>>
-  onResult?: (result: ActionRunnerResult) => Promise<void>
-}
-
-const actionConfigs: Partial<Record<ActionName, ActionConfig>> = {
+const actionConfigs: ActionConfigs = {
   search: {
+    ...baseConfigs.search,
     onResult: async (result) => {
-      if (result.name === "search") await saveReport(result.report)
+      await saveReport(result.report)
     },
   },
-  // "cover-letter" config (params + onResult) added in 9C
+  coverLetter: baseConfigs.coverLetter,
 }
 
 export async function POST(
@@ -42,18 +38,21 @@ export async function POST(
   const actionConfig = actionConfigs[actionName]
   const extraEnv: Record<string, string> = {}
 
-  if (actionConfig?.params) {
+  if ("paramsSchema" in actionConfig) {
     const body = await req.json().catch(() => ({}))
-    const parsed = actionConfig.params.safeParse(body)
+    const parsed = actionConfig.paramsSchema.safeParse(body)
     if (!parsed.success) {
       return Response.json({ error: "Invalid params" }, { status: 400 })
     }
-    Object.assign(extraEnv, parsed.data)
+    for (const [k, v] of Object.entries(parsed.data)) {
+      if (v !== undefined) extraEnv[k] = v as string
+    }
   }
 
-  const { stream, stdout, stderr, finish } = encodeActionStream({
-    onResult: actionConfig?.onResult,
-  })
+  const { stream, stdout, stderr, finish } =
+    // actionConfig is a union with distinct TResult generics per member; TS can't unify them.
+    // Cast to unknown — the runtime schema is the enforcement boundary.
+    encodeShellStream(actionConfig as ShellStreamEncoderOptions<unknown>)
 
   const child = spawn("sh", ["-c", action.command], {
     detached: true,
@@ -69,14 +68,14 @@ export async function POST(
     "close",
     (code) =>
       void finish(code).catch((e) =>
-        console.error("[action-runner] finish error:", e),
+        console.error("[shell-stream] finish error:", e),
       ),
   )
   child.on(
     "error",
     (err) =>
       void finish(-1, err.message).catch((e) =>
-        console.error("[action-runner] finish error:", e),
+        console.error("[shell-stream] finish error:", e),
       ),
   )
 

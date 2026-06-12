@@ -5,8 +5,8 @@ import { startTransition, useEffect, useMemo, useState } from "react"
 export function getStaggeredStreamRate(bufferedChars: number) {
   const MIN_INTERVAL_MS = 16
   const MAX_INTERVAL_MS = 48
-  const MIN_CHARS_PER_TICK = 1
-  const MAX_CHARS_PER_TICK = 32
+  const MIN_CHARS_PER_TICK = 4
+  const MAX_CHARS_PER_TICK = 16
 
   const charsPerTick = Math.max(
     MIN_CHARS_PER_TICK,
@@ -26,7 +26,9 @@ export function useStaggeredStream(
   options: { isRunning?: boolean } = {},
 ) {
   const targetText = useMemo(() => lines.join("\n"), [lines])
-  const [visibleLength, setVisibleLength] = useState(0)
+  const [visibleLength, setVisibleLength] = useState(() =>
+    options.isRunning ? 0 : lines.join("\n").length,
+  )
 
   const isRevealing = visibleLength < targetText.length
   const isWaiting = !!options.isRunning && !isRevealing

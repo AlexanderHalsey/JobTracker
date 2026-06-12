@@ -3,27 +3,33 @@
 import { useCallback, useEffect, useRef, useState } from "react"
 
 import { toast } from "sonner"
+import { type z } from "zod"
 
 import {
-  decodeActionStream,
-  type ActionRunnerResult,
-  type ActionStreamState,
-  type ActionStreamStatus,
+  decodeShellStream,
   type ExitCodePayload,
-} from "@/lib/action-runner"
+  type ShellStreamState,
+  type ShellStreamStatus,
+} from "./stream"
 
-type UseActionStreamReturn = ActionStreamState & {
-  run: (params?: Record<string, string>) => void
+type UseShellStreamReturn<TResult, TParams> = ShellStreamState & {
+  run: [TParams] extends [never] ? () => void : (params: TParams) => void
   abort: () => void
   resultSaved: boolean
-  latestResult: ActionRunnerResult | undefined
+  latestResult: TResult | undefined
 }
 
-export function useActionStream(actionName: string): UseActionStreamReturn {
+export function useShellStream<
+  TResult,
+  TParams extends Record<string, string> = Record<string, string>,
+>(
+  actionName: string,
+  resultSchema: z.ZodType<TResult>,
+): UseShellStreamReturn<TResult, TParams> {
   const [lines, setLines] = useState<string[]>([])
-  const [status, setStatus] = useState<ActionStreamStatus>("idle")
+  const [status, setStatus] = useState<ShellStreamStatus>("idle")
   const [resultSaved, setResultSaved] = useState(false)
-  const [latestResult, setLatestResult] = useState<ActionRunnerResult>()
+  const [latestResult, setLatestResult] = useState<TResult>()
   const [exitCode, setExitCode] = useState<number>()
   const [errorMessage, setErrorMessage] = useState<string>()
 
@@ -35,7 +41,7 @@ export function useActionStream(actionName: string): UseActionStreamReturn {
   }, [])
 
   const run = useCallback(
-    (params?: Record<string, string>) => {
+    (params?: TParams) => {
       abortRef.current?.abort()
 
       setLines([])
@@ -79,7 +85,7 @@ export function useActionStream(actionName: string): UseActionStreamReturn {
             setStatus(exitCode === 0 && !errorMessage ? "done" : "error")
           }
 
-          await decodeActionStream(response.body, {
+          await decodeShellStream(response.body, resultSchema, {
             message: (line) => setLines((prev) => [...prev, line]),
             done: handleTerminal,
             error: handleTerminal,
@@ -88,13 +94,15 @@ export function useActionStream(actionName: string): UseActionStreamReturn {
         } catch (err) {
           if (!(err instanceof DOMException && err.name === "AbortError")) {
             setStatus("error")
+            setErrorMessage(err instanceof Error ? err.message : String(err))
+            setExitCode(undefined)
           }
         }
       }
 
       void stream()
     },
-    [actionName],
+    [actionName, resultSchema],
   )
 
   useEffect(() => {

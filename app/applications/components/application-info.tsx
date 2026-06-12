@@ -1,9 +1,9 @@
 import ApplicationStatusTag from "../components/application-status-tag"
 import FitTag from "../../components/fit-tag"
 
-import DescriptionList, {
-  type DescriptionListField,
-} from "@/components/description-list"
+import DisplayFields, {
+  type DisplayField,
+} from "@/components/fields/display-fields"
 import FormattedDate from "@/components/formatted-date"
 import ExternalLink from "@/components/external-link"
 import NavLink from "@/components/nav-link"
@@ -103,7 +103,7 @@ export default function ApplicationInfo({
       value: application.notes,
       colSpan: "full",
     },
-  ] satisfies DescriptionListField[]
+  ] satisfies DisplayField[]
 
-  return <DescriptionList fields={fields} colMd={2} colSm={1} />
+  return <DisplayFields fields={fields} colMd={2} colSm={1} />
 }

@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation"
 
-import { getCompanyBySlug } from "@/lib/data"
+import { getCompanyBySlug } from "@/lib/server"
 
 import FormPage from "@/components/form-page"
 import CompanyForm from "../../components/company-form"
@@ -24,7 +24,11 @@ export default async function Page({
       formId={formId}
       submitLabel="Update"
     >
-      <CompanyForm formId={formId} company={company} className="w-96" />
+      <CompanyForm
+        formId={formId}
+        company={company}
+        className="w-full max-w-3xl"
+      />
     </FormPage>
   )
 }

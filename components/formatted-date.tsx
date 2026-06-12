@@ -1,4 +1,4 @@
-import { displayDate, type DatePattern } from "@/lib/date-helpers"
+import { displayDate, type DatePattern } from "@/lib/helpers"
 
 export default function FormattedDate({
   date,

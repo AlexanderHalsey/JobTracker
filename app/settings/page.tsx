@@ -1,4 +1,4 @@
-import { getAction } from "@/lib/data"
+import { getAction } from "@/lib/server"
 
 import LayoutPage from "@/components/layout-page"
 import ActionFormCard from "./components/action-form-card"

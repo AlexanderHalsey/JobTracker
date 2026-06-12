@@ -121,7 +121,7 @@
 }
 
 @source inline("{grid-cols,sm:grid-cols,md:grid-cols,lg:grid-cols}-{1,2,3,4}");
-@source inline("col-span-{1,2,3,4,full}");
+@source inline("{,sm:,md:,lg:}col-span-{1,2,3,4,full}");
 
 @layer base {
   * {
