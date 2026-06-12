@@ -17,6 +17,10 @@ async function Content({ params }: { params: Promise<{ reportId: string }> }) {
   return (
     <LayoutPage
       title={`${displayDate(report.date)} - ${report.listingsFound} listings found - ${report.entries.length} shortlisted`}
+      breadcrumbs={[
+        { label: "Search", href: "/search", icon: "search01" },
+        { label: displayDate(report.date) },
+      ]}
     >
       <Suspense>
         <ReportEntries entries={report.entries} />

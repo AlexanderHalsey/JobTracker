@@ -2,6 +2,7 @@
 
 import { Toaster, TooltipProvider } from "@/components/ui"
 import { ConfirmDialogProvider } from "@/components/confirm-dialog"
+import { BreadcrumbProvider } from "@/components/ui"
 
 import { composeProviders, createPendingActions } from "@/lib/providers"
 
@@ -17,6 +18,7 @@ const { PendingActionsProvider, usePendingActions } = createPendingActions<{
 }>()
 
 const AppProviders = composeProviders(
+  BreadcrumbProvider,
   TooltipProvider,
   PendingActionsProvider,
   ConfirmDialogProvider,

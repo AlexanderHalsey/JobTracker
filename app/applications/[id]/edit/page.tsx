@@ -23,7 +23,19 @@ export default async function Page({
   const formId = "edit-application-form"
 
   return (
-    <FormPage title="Edit Application" formId={formId} submitLabel="Update">
+    <FormPage
+      title="Edit Application"
+      formId={formId}
+      submitLabel="Update"
+      breadcrumbs={[
+        { label: "Applications", href: "/applications", icon: "briefcase01" },
+        {
+          label: `${application.role} at ${application.company.name}`,
+          href: `/applications/${application.id}`,
+        },
+        { label: "Edit" },
+      ]}
+    >
       <ApplicationForm
         formId={formId}
         companies={companies}

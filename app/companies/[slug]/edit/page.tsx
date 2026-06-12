@@ -23,12 +23,13 @@ export default async function Page({
       title={`Edit Company: ${company.name}`}
       formId={formId}
       submitLabel="Update"
+      breadcrumbs={[
+        { label: "Applications", href: "/applications", icon: "briefcase01" },
+        { label: company.name, href: `/companies/${company.slug}` },
+        { label: "Edit" },
+      ]}
     >
-      <CompanyForm
-        formId={formId}
-        company={company}
-        className="w-full"
-      />
+      <CompanyForm formId={formId} company={company} className="w-full" />
     </FormPage>
   )
 }

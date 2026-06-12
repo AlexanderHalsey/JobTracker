@@ -12,7 +12,11 @@ export default async function Page() {
   const reports = action ? await getReports() : []
 
   return (
-    <LayoutPage title="Search" actions={action ? <SearchRunner /> : undefined}>
+    <LayoutPage
+      title="Search"
+      breadcrumbs={[{ label: "Search", icon: "search01" }]}
+      actions={action ? <SearchRunner /> : undefined}
+    >
       {action ? (
         <Suspense>
           <ReportList reports={reports} />

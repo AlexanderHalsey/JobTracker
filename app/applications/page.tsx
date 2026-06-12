@@ -34,6 +34,7 @@ export default async function Page({
   return (
     <LayoutPage
       title="Applications"
+      breadcrumbs={[{ label: "Applications", icon: "briefcase01" }]}
       actions={
         <Button asChild>
           <Link href="/applications/new">

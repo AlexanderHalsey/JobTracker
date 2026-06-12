@@ -22,6 +22,10 @@ export default async function Page({
   return (
     <LayoutPage
       title={`Application: ${application.role} - ${application.company.name}`}
+      breadcrumbs={[
+        { label: "Applications", href: "/applications", icon: "briefcase01" },
+        { label: `${application.role} at ${application.company.name}` },
+      ]}
       actions={
         <>
           <Button variant="outline" asChild>

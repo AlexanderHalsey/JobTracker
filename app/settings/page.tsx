@@ -11,8 +11,11 @@ export default async function SettingsPage() {
   )
 
   return (
-    <LayoutPage title="Settings">
-      <div className="flex flex-col gap-6 max-w-2xl">
+    <LayoutPage
+      title="Settings"
+      breadcrumbs={[{ label: "Settings", icon: "settings01" }]}
+    >
+      <div className="grid grid-cols-2 gap-6">
         {actions.map(({ name, action }) => (
           <ActionFormCard key={name} name={name} action={action} />
         ))}

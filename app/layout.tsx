@@ -1,4 +1,5 @@
 import type { Metadata } from "next"
+import { Suspense } from "react"
 import { Geist, Geist_Mono, Inter } from "next/font/google"
 
 import Providers from "./providers"
@@ -30,13 +31,16 @@ export const metadata: Metadata = {
   },
 }
 
+async function Nav() {
+  const searchAction = await getAction("search")
+  return <MainNav showSearch={!!searchAction} />
+}
+
 export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode
 }>) {
-  const searchAction = await getAction("search")
-
   return (
     <html
       lang="en"
@@ -51,7 +55,9 @@ export default async function RootLayout({
     >
       <body className="min-h-full flex flex-col">
         <Providers>
-          <MainNav showSearch={!!searchAction} />
+          <Suspense fallback={<MainNav showSearch={false} />}>
+            <Nav />
+          </Suspense>
           {children}
         </Providers>
       </body>
