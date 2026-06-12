@@ -10,6 +10,7 @@ import NavLink from "@/components/nav-link"
 
 import type { Application } from "@/models"
 import { Tag } from "@/components/ui/tag"
+import Markdown from "@/components/markdown"
 
 export default function ApplicationInfo({
   application,
@@ -102,6 +103,14 @@ export default function ApplicationInfo({
       id: "notes",
       label: "Notes",
       value: application.notes,
+      colSpan: "full",
+    },
+    {
+      id: "coverLetter",
+      label: "Cover Letter",
+      value: application.coverLetter ? (
+        <Markdown>{application.coverLetter}</Markdown>
+      ) : undefined,
       colSpan: "full",
     },
   ] satisfies DisplayField[]
