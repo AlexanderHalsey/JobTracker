@@ -54,9 +54,7 @@ function EntryDetails({ entry }: { entry: ReportEntry }) {
 
   return (
     <div className="space-y-4 px-2 py-1">
-      {fields.length > 0 && (
-        <DisplayFields fields={fields} col={1} colMd={2} />
-      )}
+      {fields.length > 0 && <DisplayFields fields={fields} col={1} colMd={2} />}
       {entry.notes && (
         <div>
           <p className="text-xs font-medium">Notes</p>

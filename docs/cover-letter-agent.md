@@ -22,23 +22,23 @@ The action runner reads stdout line by line, intercepts the sentinel, and delive
 
 The app passes job context to the child process as environment variables. All are optional strings.
 
-| Variable | First run | Re-run |
-|---|---|---|
-| `JOB_TITLE` | ✓ | ✓ |
-| `COMPANY_NAME` | ✓ | ✓ |
-| `COMPANY_CATEGORY` | ✓ | ✓ |
-| `COMPANY_DESCRIPTION` | ✓ | ✓ |
-| `COMPANY_VALUES` | ✓ | ✓ |
-| `LISTING_URL` | ✓ | ✓ |
-| `SENIORITY` | ✓ | ✓ |
-| `TECH_STACK` | ✓ | ✓ |
-| `REMOTE_POLICY` | ✓ | ✓ |
-| `CONTRACT` | ✓ | ✓ |
-| `SALARY` | ✓ | ✓ |
-| `TECH_FIT` | ✓ | ✓ |
-| `VALUES_FIT` | ✓ | ✓ |
-| `CURRENT_LETTER` | — | ✓ (last accepted or generated letter) |
-| `FEEDBACK` | — | ✓ (user's feedback text) |
+| Variable              | First run | Re-run                                |
+| --------------------- | --------- | ------------------------------------- |
+| `JOB_TITLE`           | ✓         | ✓                                     |
+| `COMPANY_NAME`        | ✓         | ✓                                     |
+| `COMPANY_CATEGORY`    | ✓         | ✓                                     |
+| `COMPANY_DESCRIPTION` | ✓         | ✓                                     |
+| `COMPANY_VALUES`      | ✓         | ✓                                     |
+| `LISTING_URL`         | ✓         | ✓                                     |
+| `SENIORITY`           | ✓         | ✓                                     |
+| `TECH_STACK`          | ✓         | ✓                                     |
+| `REMOTE_POLICY`       | ✓         | ✓                                     |
+| `CONTRACT`            | ✓         | ✓                                     |
+| `SALARY`              | ✓         | ✓                                     |
+| `TECH_FIT`            | ✓         | ✓                                     |
+| `VALUES_FIT`          | ✓         | ✓                                     |
+| `CURRENT_LETTER`      | —         | ✓ (last accepted or generated letter) |
+| `FEEDBACK`            | —         | ✓ (user's feedback text)              |
 
 On a re-run, `CURRENT_LETTER` contains the letter from the previous result. The agent should revise it based on `FEEDBACK` rather than starting fresh.
 
@@ -90,6 +90,7 @@ You generate cover letters for [NAME], a [ROLE] developer.
 ## Letter format
 
 4 paragraphs maximum:
+
 1. Who you are and why you're writing
 2. Relevant experience and stack match — specific, cite projects or technologies
 3. Gap acknowledgement if there is a real one — honest, not apologetic
@@ -102,9 +103,10 @@ Sign off with [NAME]'s contact block.
 Do NOT output the letter as prose — the letter body must appear exclusively in the result sentinel. Any text before the sentinel should be reasoning notes only (tone choice, gap analysis).
 
 Emit the result as your absolute final line:
-
 ```
-__RESULT__{"name":"coverLetter","text":"<LETTER>"}
+
+**RESULT**{"name":"coverLetter","text":"<LETTER>"}
+
 ```
 
 Replace `<LETTER>` with the letter body encoded as a JSON string (newlines → `\n`, `"` → `\"`).

@@ -26,8 +26,18 @@ export type ResponsiveColSpan =
   | ColSpan
   | { default?: ColSpan; sm?: ColSpan; md?: ColSpan; lg?: ColSpan }
 
-export type FieldConfig<TValue> = { required?: boolean; labelAction?: React.ReactNode; colSpan?: ResponsiveColSpan } & (
-  | { type: "text"; label: string; placeholder?: string; autoComplete?: string; className?: string }
+export type FieldConfig<TValue> = {
+  required?: boolean
+  labelAction?: React.ReactNode
+  colSpan?: ResponsiveColSpan
+} & (
+  | {
+      type: "text"
+      label: string
+      placeholder?: string
+      autoComplete?: string
+      className?: string
+    }
   | {
       type: "textarea"
       label: string

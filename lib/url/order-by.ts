@@ -16,7 +16,9 @@ export type SortValue<K extends string> =
   | { field: K; direction: SortDirection }
   | undefined
 
-export type UrlOrderByCodec<K extends string, TOrderBy> = UrlCodec<SortValue<K>> & {
+export type UrlOrderByCodec<K extends string, TOrderBy> = UrlCodec<
+  SortValue<K>
+> & {
   toOrderBy: (value: SortValue<K>) => TOrderBy | undefined
   toSortingState: (value: SortValue<K>) => SortingState
   fromSortingState: (sorting: SortingState) => SortValue<K>

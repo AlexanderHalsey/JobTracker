@@ -21,9 +21,7 @@
     ],
     "paths": {
       "@/*": ["./*"],
-      "@generated/*": [
-        "./prisma/generated/*"
-      ],
+      "@generated/*": ["./prisma/generated/*"]
     }
   },
   "include": [

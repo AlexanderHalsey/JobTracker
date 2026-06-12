@@ -35,7 +35,12 @@ export function colSpanClass(colSpan?: ResponsiveColSpan): string {
   if (!colSpan) return ""
   if (typeof colSpan === "number" || colSpan === "full")
     return singleColSpanClass("", colSpan)
-  return Object.entries({ "": colSpan.default, sm: colSpan.sm, md: colSpan.md, lg: colSpan.lg })
+  return Object.entries({
+    "": colSpan.default,
+    sm: colSpan.sm,
+    md: colSpan.md,
+    lg: colSpan.lg,
+  })
     .filter(([, v]) => v != null)
     .map(([bp, v]) => singleColSpanClass(bp, v!))
     .join(" ")

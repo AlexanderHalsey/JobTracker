@@ -40,7 +40,10 @@ export function ActionSheet({
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetTrigger asChild>{trigger}</SheetTrigger>
-      <SheetContent className="w-130! sm:max-w-130!" aria-describedby={undefined}>
+      <SheetContent
+        className="w-130! sm:max-w-130!"
+        aria-describedby={undefined}
+      >
         <SheetHeader className="border-b">
           <SheetTitle>{title}</SheetTitle>
         </SheetHeader>
@@ -50,7 +53,12 @@ export function ActionSheet({
         </div>
         <SheetFooter className="border-t">
           {state.status === "running" ? (
-            <Button size="lg" variant="outline" className="w-full" onClick={abort}>
+            <Button
+              size="lg"
+              variant="outline"
+              className="w-full"
+              onClick={abort}
+            >
               Stop
             </Button>
           ) : (

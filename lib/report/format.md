@@ -8,28 +8,28 @@ display in the UI.
 
 ```yaml
 ---
-date: YYYY-MM-DD          # required — the date of the search run
-listings_found: <int>     # total raw listings reviewed
+date: YYYY-MM-DD # required — the date of the search run
+listings_found: <int> # total raw listings reviewed
 entries:
-  - company: <string>     # required
-    role: <string>        # required
-    location: <string>    # optional — e.g. "London" or "Remote"
-    remote_policy: <string>  # optional — e.g. "Hybrid", "Remote", "On-site"
-    contract: <string>    # optional — e.g. "Permanent", "Contract"
+  - company: <string> # required
+    role: <string> # required
+    location: <string> # optional — e.g. "London" or "Remote"
+    remote_policy: <string> # optional — e.g. "Hybrid", "Remote", "On-site"
+    contract: <string> # optional — e.g. "Permanent", "Contract"
     listing_url: <string> # optional — direct URL to the job listing
-    job_board: <string>       # optional — host platform the listing lives on, derived from
-    website: <string>        # optional — company website
-    size: <string>           # optional — company size/scale
-    category: <string>       # optional — sector/what the company does
-    stack: [<string>, ...]   # optional — tech stack / key requirements as posted
-    description: <string>    # optional — 1–3 sentence summary of the role and day-to-day
-    seniority: <string>      # optional — e.g. "junior", "mid", "senior"
-    salary: <string>         # optional — as posted, e.g. "€31–36k + 13th month"
-    tech_fit: <string>       # optional — rating: "high", "medium", "low"
-    values_fit: <string>     # optional — rating: "high", "medium", "low"
-    values_notes: <string>   # optional — one sentence on mission/values fit
-    notes: <string>          # optional — per-entry analytical deep-dive (markdown):
-    standout: <bool>         # optional — true to flag a role to prioritise
+    job_board: <string> # optional — host platform the listing lives on, derived from
+    website: <string> # optional — company website
+    size: <string> # optional — company size/scale
+    category: <string> # optional — sector/what the company does
+    stack: [<string>, ...] # optional — tech stack / key requirements as posted
+    description: <string> # optional — 1–3 sentence summary of the role and day-to-day
+    seniority: <string> # optional — e.g. "junior", "mid", "senior"
+    salary: <string> # optional — as posted, e.g. "€31–36k + 13th month"
+    tech_fit: <string> # optional — rating: "high", "medium", "low"
+    values_fit: <string> # optional — rating: "high", "medium", "low"
+    values_notes: <string> # optional — one sentence on mission/values fit
+    notes: <string> # optional — per-entry analytical deep-dive (markdown):
+    standout: <bool> # optional — true to flag a role to prioritise
 ---
 ```
 
@@ -89,7 +89,7 @@ surfaced the most relevant listings. Wellfound was quieter than usual.
 
 ## Dismissed
 
-| Company | Role | Reason |
-| --- | --- | --- |
+| Company   | Role             | Reason                             |
+| --------- | ---------------- | ---------------------------------- |
 | Gamma Inc | Backend Engineer | Location mismatch — on-site Berlin |
 ```

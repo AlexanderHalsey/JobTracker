@@ -28,9 +28,7 @@ export function buildSearchWhere<TWhere>(
   const mode = "insensitive" as const
   return {
     AND: tokens.map((token) => ({
-      OR: fields.map((field) =>
-        set({}, field, { contains: token, mode }),
-      ),
+      OR: fields.map((field) => set({}, field, { contains: token, mode })),
     })),
   } as TWhere
 }

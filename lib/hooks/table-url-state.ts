@@ -58,7 +58,10 @@ export function useTableUrlState<TSort = unknown>({
     setLastSyncedSearch(next)
     pushSearchParams((params) => {
       search.codec.write(params, next || undefined)
-      pagination.codec.write(params, { page: 1, pageSize: pagination.value.pageSize })
+      pagination.codec.write(params, {
+        page: 1,
+        pageSize: pagination.value.pageSize,
+      })
     })
   }, debounceMs)
 
@@ -90,10 +93,16 @@ export function useTableUrlState<TSort = unknown>({
   )
 
   const onPaginationChange = useCallback(
-    (updater: PaginationState | ((old: PaginationState) => PaginationState)) => {
-      const next = typeof updater === "function" ? updater(paginationState) : updater
+    (
+      updater: PaginationState | ((old: PaginationState) => PaginationState),
+    ) => {
+      const next =
+        typeof updater === "function" ? updater(paginationState) : updater
       pushSearchParams((params) => {
-        pagination.codec.write(params, pagination.codec.fromPaginationState(next))
+        pagination.codec.write(
+          params,
+          pagination.codec.fromPaginationState(next),
+        )
       })
     },
     [paginationState, pagination.codec, pushSearchParams],
@@ -105,10 +114,19 @@ export function useTableUrlState<TSort = unknown>({
       const next = typeof updater === "function" ? updater(sorting) : updater
       pushSearchParams((params) => {
         sort.codec.write(params, sort.codec.fromSortingState(next))
-        pagination.codec.write(params, { page: 1, pageSize: pagination.value.pageSize })
+        pagination.codec.write(params, {
+          page: 1,
+          pageSize: pagination.value.pageSize,
+        })
       })
     },
-    [sort, sorting, pagination.codec, pagination.value.pageSize, pushSearchParams],
+    [
+      sort,
+      sorting,
+      pagination.codec,
+      pagination.value.pageSize,
+      pushSearchParams,
+    ],
   )
 
   return {

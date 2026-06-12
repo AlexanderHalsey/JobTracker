@@ -25,11 +25,18 @@ export function createUrlPaginationCodec({
       page: Math.max(1, Number(toTrimmed(params[pageParam])) || 1),
       pageSize: Math.min(
         maxPageSize,
-        Math.max(1, Number(toTrimmed(params[pageSizeParam])) || defaultPageSize),
+        Math.max(
+          1,
+          Number(toTrimmed(params[pageSizeParam])) || defaultPageSize,
+        ),
       ),
     }),
     write: (params, value) => {
-      writeSingle(params, pageParam, value.page > 1 ? String(value.page) : undefined)
+      writeSingle(
+        params,
+        pageParam,
+        value.page > 1 ? String(value.page) : undefined,
+      )
       writeSingle(
         params,
         pageSizeParam,

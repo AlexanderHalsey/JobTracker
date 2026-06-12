@@ -12,7 +12,13 @@ import { actionFormSchema } from "@/app/settings"
 import DynamicFormFields, {
   type FormFieldsConfig,
 } from "@/components/fields/dynamic-form-fields"
-import { Button, Card, CardContent, CardHeader, CardTitle } from "@/components/ui"
+import {
+  Button,
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui"
 
 import type { Action, ActionName } from "@/models"
 import type { ActionFormData, ActionFormDraft } from "@/app/settings"

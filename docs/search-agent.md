@@ -64,7 +64,7 @@ gap flagged, not silently dropped.
 
 Your final line must be:
 
-__RESULT__{"name":"search","report":{"date":"...","listings_found":N,"entries":[...]}}
+**RESULT**{"name":"search","report":{"date":"...","listings_found":N,"entries":[...]}}
 
 One line, no line break inside the JSON, nothing after it.
 ```

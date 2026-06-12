@@ -24,6 +24,9 @@ export function useDebouncedCallback<Args extends unknown[]>(
   // doesn't defeat the useCallback memoisation of consumers like table-url-state.
   return useCallback((...args: Args) => {
     if (timer.current) clearTimeout(timer.current)
-    timer.current = setTimeout(() => callbackRef.current(...args), delayRef.current)
+    timer.current = setTimeout(
+      () => callbackRef.current(...args),
+      delayRef.current,
+    )
   }, [])
 }

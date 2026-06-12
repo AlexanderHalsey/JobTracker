@@ -13,7 +13,9 @@ import type { FieldsConfig } from "./types"
  * validation use `dynamic-form-fields.tsx` instead — both share the control
  * registry in `render-control.tsx`.
  */
-export default function DynamicFields<TValues extends Record<PropertyKey, unknown>>({
+export default function DynamicFields<
+  TValues extends Record<PropertyKey, unknown>,
+>({
   fields,
   value,
   onChange,
@@ -36,7 +38,11 @@ export default function DynamicFields<TValues extends Record<PropertyKey, unknow
 }) {
   return (
     <FieldGroup
-      className={cn("gap-2", gridContainerClass(col, colSm, colMd, colLg), className)}
+      className={cn(
+        "gap-2",
+        gridContainerClass(col, colSm, colMd, colLg),
+        className,
+      )}
     >
       {(Object.keys(fields) as (keyof TValues & string)[]).map((key) => (
         <Field key={key} className={colSpanClass(fields[key].colSpan)}>
