@@ -20,23 +20,23 @@ import {
   useReactTable,
 } from "@tanstack/react-table"
 import { cn } from "@/lib/utils"
-import { Icon } from "@/components/ui"
-import { Button } from "@/components/ui/button"
-import { Checkbox } from "@/components/ui/checkbox"
+import { Icon } from "./icon"
+import { Button } from "./button"
+import { Checkbox } from "./checkbox"
 import {
   DropdownMenu,
   DropdownMenuCheckboxItem,
   DropdownMenuContent,
   DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu"
-import { Input } from "@/components/ui/input"
+} from "./dropdown-menu"
+import { Input } from "./input"
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@/components/ui/select"
+} from "./select"
 import {
   Table,
   TableBody,
@@ -44,7 +44,7 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from "@/components/ui/table"
+} from "./table"
 import EmptyState from "@/components/empty-state"
 
 function SortIcon({ direction }: { direction: "asc" | "desc" | false }) {

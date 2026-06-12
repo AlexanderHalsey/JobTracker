@@ -11,7 +11,7 @@ import {
   InputGroupButton,
   InputGroupInput,
 } from "."
-import { Icon } from "@/components/ui"
+import { Icon } from "./icon"
 
 const Combobox = ComboboxPrimitive.Root
 

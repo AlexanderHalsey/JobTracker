@@ -4,7 +4,7 @@ import * as React from "react"
 import { Select as SelectPrimitive } from "radix-ui"
 
 import { cn } from "@/lib/utils"
-import { Icon } from "@/components/ui"
+import { Icon } from "./icon"
 
 function Select({
   ...props

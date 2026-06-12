@@ -9,8 +9,8 @@ import {
 } from "react-day-picker"
 
 import { cn } from "@/lib/utils"
-import { Button, buttonVariants } from "@/components/ui/button"
-import { Icon } from "@/components/ui"
+import { Button, buttonVariants } from "./button"
+import { Icon } from "./icon"
 
 function Calendar({
   className,
