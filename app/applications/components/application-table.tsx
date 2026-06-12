@@ -297,7 +297,11 @@ export default function ApplicationTable({
         cell: ({ row }) => (
           <RowActionsMenu
             actions={[
-              { label: "View", href: `/applications/${row.original.id}` },
+              {
+                label: "View",
+                href: `/applications/${row.original.id}`,
+                icon: "eye",
+              },
               {
                 node: <DeleteApplicationMenuItem id={row.original.id} />,
               },

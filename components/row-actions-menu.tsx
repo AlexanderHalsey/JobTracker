@@ -3,7 +3,7 @@
 import { Fragment } from "react"
 import Link from "next/link"
 
-import { Icon } from "@/components/ui"
+import { Icon, type IconName } from "@/components/ui"
 
 import {
   Button,
@@ -20,6 +20,7 @@ type RowAction =
       {
         label: string
         variant?: "default" | "destructive"
+        icon?: IconName
       } & (
         | { href: string; onClick?: never }
         | { onClick: () => void; href?: never }
@@ -45,6 +46,7 @@ export function RowActionsMenu({ actions }: { actions: RowAction[] }) {
               onClick={action.onClick}
               variant={action.variant}
             >
+              {action.icon && <Icon name={action.icon} size={16} />}
               {action.label}
             </DropdownMenuItem>
           ) : (
@@ -53,7 +55,10 @@ export function RowActionsMenu({ actions }: { actions: RowAction[] }) {
               asChild
               variant={action.variant}
             >
-              <Link href={action.href}>{action.label}</Link>
+              <Link href={action.href}>
+                {action.icon && <Icon name={action.icon} size={16} />}
+                {action.label}
+              </Link>
             </DropdownMenuItem>
           ),
         )}

@@ -6,7 +6,7 @@ import { applicationPagination } from "./pagination"
 import Link from "next/link"
 
 import LayoutPage from "@/components/layout-page"
-import { Button } from "@/components/ui"
+import { Button, Icon } from "@/components/ui"
 import ApplicationTable from "./components/application-table"
 
 export default async function Page({
@@ -35,8 +35,11 @@ export default async function Page({
     <LayoutPage
       title="Applications"
       actions={
-        <Button asChild size="lg">
-          <Link href="/applications/new">New Application</Link>
+        <Button asChild>
+          <Link href="/applications/new">
+            <Icon name="add01" size={16} />
+            New Application
+          </Link>
         </Button>
       }
     >

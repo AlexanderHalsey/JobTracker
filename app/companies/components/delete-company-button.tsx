@@ -10,7 +10,7 @@ import { unwrap } from "@/lib/server/unwrap"
 
 import { usePendingActions } from "@/app/providers"
 import { useConfirmDialog } from "@/components/confirm-dialog"
-import { Button } from "@/components/ui/button"
+import { Button } from "@/components/ui"
 
 import type { Company } from "@/models"
 
@@ -32,6 +32,7 @@ export default function DeleteCompanyButton({ company }: { company: Company }) {
   return (
     <Button
       variant="destructive"
+      icon="delete02"
       onClick={() =>
         confirm({
           title: "Delete company?",

@@ -8,7 +8,7 @@ import { deleteApplication } from "@/lib/server/actions"
 import { unwrap } from "@/lib/server/unwrap"
 import { usePendingActions } from "@/app/providers"
 import { useConfirmDialog } from "@/components/confirm-dialog"
-import { Button, DropdownMenuItem } from "@/components/ui"
+import { Button, DropdownMenuItem, Icon } from "@/components/ui"
 
 const CONFIRM_PROPS = {
   title: "Delete application?",
@@ -43,6 +43,7 @@ export default function DeleteApplicationButton({
   return (
     <Button
       variant="destructive"
+      icon="delete02"
       onClick={() => confirm({ ...CONFIRM_PROPS, action: onDelete })}
       {...buttonProps}
     >
@@ -59,6 +60,7 @@ export function DeleteApplicationMenuItem({ id }: { id: string }) {
       variant="destructive"
       onSelect={() => confirm({ ...CONFIRM_PROPS, action: onDelete })}
     >
+      <Icon name="delete02" size={16} />
       Delete
     </DropdownMenuItem>
   )
