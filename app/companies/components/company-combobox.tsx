@@ -67,6 +67,13 @@ export default function CompanyCombobox({
     }
     return ""
   })
+
+  const existingSlug = value?.type === "existing" ? value.slug : null
+  React.useEffect(() => {
+    if (!existingSlug) return
+    const company = companies.find((c) => c.slug === existingSlug)
+    setInputValue(company?.name ?? "")
+  }, [existingSlug, companies])
   const [isDialogOpen, setIsDialogOpen] = React.useState(false)
 
   const newCompanyForm = useForm<CompanyFormDraft, unknown, CompanyFormData>({

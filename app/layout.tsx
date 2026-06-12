@@ -2,6 +2,8 @@ import type { Metadata } from "next"
 import { Geist, Geist_Mono, Inter } from "next/font/google"
 
 import Providers from "./providers"
+import { MainNav } from "@/components/main-nav"
+import { getAction } from "@/lib/server"
 
 import "@/lib/forms/zod-config"
 import { cn } from "@/lib/utils"
@@ -23,13 +25,18 @@ export const metadata: Metadata = {
   title: "Job Tracker",
   description:
     "A simple job application tracker built with Next.js 13 and React Hook Form.",
+  icons: {
+    icon: "/favicon.svg",
+  },
 }
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode
 }>) {
+  const searchAction = await getAction("search")
+
   return (
     <html
       lang="en"
@@ -43,7 +50,10 @@ export default function RootLayout({
       )}
     >
       <body className="min-h-full flex flex-col">
-        <Providers>{children}</Providers>
+        <Providers>
+          <MainNav showSearch={!!searchAction} />
+          {children}
+        </Providers>
       </body>
     </html>
   )

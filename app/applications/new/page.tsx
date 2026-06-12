@@ -67,7 +67,7 @@ export default async function Page({
         formId={formId}
         companies={companies}
         prefill={prefill}
-        className="w-full max-w-3xl"
+        className="w-full"
         coverLetterAction={!!coverLetterAction}
       />
     </FormPage>

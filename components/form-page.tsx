@@ -1,4 +1,3 @@
-import LayoutPage from "@/components/layout-page"
 import { Button } from "@/components/ui"
 
 export default function FormPage({
@@ -13,15 +12,16 @@ export default function FormPage({
   children: React.ReactNode
 }) {
   return (
-    <LayoutPage
-      title={title}
-      actions={
-        <Button type="submit" form={formId} size="lg">
-          {submitLabel}
-        </Button>
-      }
-    >
-      <div className="flex justify-center">{children}</div>
-    </LayoutPage>
+    <div className="container mx-auto py-10 flex flex-col items-center">
+      <div className="w-full max-w-3xl">
+        <div className="flex items-center justify-between mb-6">
+          <h1 className="text-2xl font-bold">{title}</h1>
+          <Button type="submit" form={formId} size="lg">
+            {submitLabel}
+          </Button>
+        </div>
+        {children}
+      </div>
+    </div>
   )
 }

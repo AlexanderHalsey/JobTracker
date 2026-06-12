@@ -18,24 +18,19 @@ export default function ApplicationInfo({
 }) {
   const fields = [
     {
-      id: "updatedAt",
-      label: "Last Updated",
-      value: <FormattedDate date={application.updatedAt} />,
-    },
-    {
       id: "role",
       label: "Role",
       value: application.role,
     },
     {
-      id: "status",
-      label: "Status",
-      value: <ApplicationStatusTag status={application.status} />,
-    },
-    {
       id: "appliedAt",
       label: "Applied At",
       value: <FormattedDate date={application.appliedAt} />,
+    },
+    {
+      id: "status",
+      label: "Status",
+      value: <ApplicationStatusTag status={application.status} />,
     },
     { id: "jobBoard", label: "Job Board", value: application.jobBoard },
     {
@@ -44,6 +39,7 @@ export default function ApplicationInfo({
       value: application.listingUrl && (
         <ExternalLink url={application.listingUrl} />
       ),
+      colSpan: { default: "full", md: 2 },
     },
     {
       id: "company",
@@ -98,6 +94,11 @@ export default function ApplicationInfo({
       value: application.valuesFit && <FitTag fit={application.valuesFit} />,
     },
     {
+      id: "updatedAt",
+      label: "Last Updated",
+      value: <FormattedDate date={application.updatedAt} />,
+    },
+    {
       id: "notes",
       label: "Notes",
       value: application.notes,
@@ -105,5 +106,5 @@ export default function ApplicationInfo({
     },
   ] satisfies DisplayField[]
 
-  return <DisplayFields fields={fields} colMd={2} colSm={1} />
+  return <DisplayFields fields={fields} col={1} colMd={2} colLg={3} />
 }

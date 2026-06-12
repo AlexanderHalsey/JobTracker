@@ -28,7 +28,7 @@ export default async function Page({
         formId={formId}
         companies={companies}
         application={application}
-        className="w-full max-w-2xl"
+        className="w-full"
         coverLetterAction={!!coverLetterAction}
       />
     </FormPage>

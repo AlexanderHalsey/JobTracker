@@ -27,7 +27,7 @@ export default async function Page({
       <CompanyForm
         formId={formId}
         company={company}
-        className="w-full max-w-3xl"
+        className="w-full"
       />
     </FormPage>
   )
