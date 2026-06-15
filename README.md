@@ -1,36 +1,61 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Job Tracker
 
-## Getting Started
+Personal job search tracker built with Next.js and SQLite. Tracks applications and companies, with optional AI features for automated search and cover letter generation — powered by shell commands you configure yourself.
 
-First, run the development server:
+## Setup
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+1. Clone the repo and install dependencies:
+
+   ```sh
+   npm install
+   ```
+
+2. Copy the example env file:
+
+   ```sh
+   cp .env.example .env
+   ```
+
+3. Run migrations and seed demo data:
+
+   ```sh
+   npx prisma migrate deploy
+   npx prisma db seed
+   ```
+
+4. Start the dev server:
+
+   ```sh
+   npm run dev
+   ```
+
+Open <http://localhost:3000>.
+
+## The action system
+
+Optional AI features are shell commands you register in the Settings tab. Point a named slot at any executable and the app spawns it, streams stdout live to the UI, and reads the result from the final line:
+
+```text
+__RESULT__{"name":"<action>", ...}
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+That sentinel is the only contract the app imposes — the command can be anything. UI affordances for each action (nav links, buttons) appear only once the slot is configured.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+| Action | What it does | Contract |
+| --- | --- | --- |
+| `search` | Runs a search pipeline; saves a report of listings to the DB, available to review and apply on the `/search` page | [docs/search-agent.md](docs/search-agent.md) |
+| `coverLetter` | Cover letter generation on the application form | [docs/cover-letter-agent.md](docs/cover-letter-agent.md) |
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## PWA
 
-## Learn More
+The app ships a web manifest. In Safari, open the Share menu → Add to Dock; in Chrome, use the address bar menu → Install as App. Either gives you a standalone window with no browser chrome.
 
-To learn more about Next.js, take a look at the following resources:
+## License
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+MIT © 2026 Alexander Halsey
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
 
-## Deploy on Vercel
+The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.

@@ -48,3 +48,7 @@ next-env.d.ts
 
 # personal action agent scripts (gitignored: contain personal paths / sensitive prompts)
 /lib/actions/agents
+
+# personal scratch files
+/CLAUDE.md
+/TODO.md
