@@ -12,6 +12,7 @@ import type {
   Company,
   ReportEntry,
   ReportListItem,
+  ReportWithEntries,
 } from "@/models"
 import type { Prisma } from "@generated/prisma/client"
 
@@ -46,7 +47,7 @@ export async function getApplications({
         skip: pagination.skip,
         orderBy: orderBy ?? { updatedAt: "desc" },
       })
-      .then((apps) => apps.map(convertNullsToUndefined)),
+      .then((apps) => apps.map(convertNullsToUndefined) as ApplicationListItem[]),
   ])
 
   return { totalCount, applications }
@@ -65,7 +66,7 @@ export async function getApplicationById(
         company: { select: { slug: true, name: true } },
       },
     }),
-  )
+  ) as Application | undefined
 }
 
 export async function getCompanies(): Promise<Company[]> {
@@ -125,7 +126,7 @@ export async function getReports(): Promise<ReportListItem[]> {
   ).map(convertNullsToUndefined)
 }
 
-export async function getReportById(id: string) {
+export async function getReportById(id: string): Promise<ReportWithEntries | undefined> {
   "use cache"
   cacheTag(`report:${id}`)
   cacheLife("max")
@@ -133,7 +134,7 @@ export async function getReportById(id: string) {
     where: { id },
     include: { entries: { orderBy: { company: "asc" } } },
   })
-  return report ? convertNullsToUndefined(report) : undefined
+  return report ? (convertNullsToUndefined(report) as ReportWithEntries) : undefined
 }
 
 export async function getReportEntryById(
@@ -144,5 +145,5 @@ export async function getReportEntryById(
   cacheLife("max")
   return convertNullsToUndefined(
     await prisma.reportEntry.findUnique({ where: { id } }),
-  )
+  ) as ReportEntry | undefined
 }

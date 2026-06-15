@@ -18,7 +18,7 @@ model Application {
   remotePolicy String?
   contract     String?
   seniority    String?
-  stack        String[]
+  stack        Json
   salary       String?
   techFit      Fit?
   valuesFit    Fit?

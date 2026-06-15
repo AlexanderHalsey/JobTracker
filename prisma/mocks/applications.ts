@@ -28,6 +28,7 @@ export function createManyApplications(
       notes: "Phone screen done. Waiting on take-home.",
       remotePolicy: "Remote-first",
       seniority: "Mid-level",
+      stack: [],
       techFit: "high",
       valuesFit: "medium",
     },
@@ -55,6 +56,7 @@ export function createManyApplications(
       notes:
         "Rejected after final round. Feedback: strong but overstaffed in this area.",
       contract: "Full-time",
+      stack: [],
       salary: "$130k–$160k",
       techFit: "medium",
       valuesFit: "medium",

@@ -44,6 +44,7 @@ next-env.d.ts
 # prisma
 /prisma/generated
 /prisma/import.ts
+/prisma/app.db
 
 # personal action agent scripts (gitignored: contain personal paths / sensitive prompts)
 /lib/actions/agents

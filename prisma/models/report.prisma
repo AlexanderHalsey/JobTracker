@@ -21,7 +21,7 @@ model ReportEntry {
   website      String?
   size         String?
   category     String?
-  stack        String[] @default([])
+  stack        Json     @default("[]")
   description  String?
   seniority    String?
   salary       String?
