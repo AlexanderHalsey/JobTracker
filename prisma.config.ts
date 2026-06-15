@@ -6,7 +6,7 @@ export default defineConfig({
   schema: path.join("prisma", "models"),
   migrations: {
     path: path.join("prisma", "migrations"),
-    seed: "ts-node --transpile-only prisma/seed.ts",
+    seed: "tsx prisma/seed.ts",
   },
   datasource: {
     url: process.env["DATABASE_URL"],
