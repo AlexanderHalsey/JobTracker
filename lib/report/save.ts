@@ -1,9 +1,10 @@
 import prisma from "@/lib/prisma/client"
 
 import type { ReportData } from "./parser"
+import { revalidateTag } from "next/cache"
 
 export async function saveReport(report: ReportData) {
-  return prisma.report.create({
+  const saved = await prisma.report.create({
     data: {
       date: report.date,
       narrative: report.narrative,
@@ -35,4 +36,6 @@ export async function saveReport(report: ReportData) {
       },
     },
   })
+  revalidateTag("reports", "max")
+  return saved
 }

@@ -1,6 +1,6 @@
 "use server"
 
-import { refresh, updateTag } from "next/cache"
+import { updateTag } from "next/cache"
 import prisma from "@/lib/prisma/client"
 
 import { ActionError, withResult } from "./result"
@@ -14,10 +14,6 @@ import {
 import { companyFormSchema, type CompanyFormData } from "@/app/companies"
 
 import { actionFormSchema, type ActionFormData } from "@/app/settings"
-
-import { saveReport } from "@/lib/report/save"
-
-import type { ReportData } from "@/lib/report/parser"
 
 import type { ActionName, ApplicationStatus } from "@/models"
 import type { Prisma } from "@/prisma/generated/prisma/client"
@@ -273,13 +269,3 @@ export const setAction = withResult(
     updateTag("actions")
   },
 )
-
-export const addReport = withResult(async (report: ReportData) => {
-  await saveReport(report)
-  updateTag("reports")
-})
-
-export async function refreshReports() {
-  updateTag("reports")
-  refresh()
-}

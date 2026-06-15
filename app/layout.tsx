@@ -1,5 +1,4 @@
 import type { Metadata } from "next"
-import { Suspense } from "react"
 import { Geist, Geist_Mono, Inter } from "next/font/google"
 
 import Providers from "./providers"
@@ -28,12 +27,8 @@ export const metadata: Metadata = {
     "A simple job application tracker built with Next.js 13 and React Hook Form.",
   icons: {
     icon: "/favicon.svg",
+    apple: "/apple-touch-icon.png",
   },
-}
-
-async function Nav() {
-  const searchAction = await getAction("search")
-  return <MainNav showSearch={!!searchAction} />
 }
 
 export default async function RootLayout({
@@ -41,6 +36,7 @@ export default async function RootLayout({
 }: Readonly<{
   children: React.ReactNode
 }>) {
+  const searchAction = await getAction("search")
   return (
     <html
       lang="en"
@@ -55,9 +51,7 @@ export default async function RootLayout({
     >
       <body className="min-h-full flex flex-col">
         <Providers>
-          <Suspense fallback={<MainNav showSearch={false} />}>
-            <Nav />
-          </Suspense>
+          <MainNav showSearch={!!searchAction} />
           {children}
         </Providers>
       </body>
